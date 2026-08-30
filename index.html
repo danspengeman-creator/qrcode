@@ -204,8 +204,8 @@
       <label>QR Settings</label>
       <div class="slider-row">
         <label>Subdivision</label>
-        <input type="range" id="dither-scale" min="3" max="13" value="9" step="2" />
-        <span id="dither-scale-val">9</span>
+        <input type="range" id="dither-scale" min="3" max="9" value="7" step="2" />
+        <span id="dither-scale-val">7</span>
       </div>
       <label class="checkbox-row" style="margin-top:0.6rem;">
         <input type="checkbox" id="dither-invert" />
@@ -221,7 +221,7 @@
       </label>
     </div>
     <div class="dither-note">
-      <strong>How it works:</strong> The QR is generated at Level H error correction. Your image is resampled to the QR pixel grid. Fixed modules (finder eyes, timing, format info) are kept as-is. Data modules are locked to their QR value but their dithering error is spread to neighbors. All remaining pixels freely dither the image using Floyd-Steinberg error diffusion.
+      <strong>How it works:</strong> The QR is generated at Level H error correction. Your image is resampled to the QR pixel grid. Fixed modules (finder eyes, timing, format info) are kept as-is. Data modules are locked to their QR value but their dithering error is spread to neighbors. All remaining pixels freely dither the image using Floyd-Steinberg error diffusion. <strong>Subdivision guide:</strong> 3&ndash;7 scans fast and reliably. 9 scans but slowly &mdash; scanners have to work harder to find the locked pixel among more dithered noise. 11+ is unreadable in practice, even though it looks sharpest on screen.
     </div>
     <p class="error" id="dither-error"></p>
     <p class="spinner" id="dither-spinner">Rendering — please wait...</p>
