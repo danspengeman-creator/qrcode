@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/x-icon" href="favicon.ico" />
-<link rel="icon" type="image/png" href="favicon_preview.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/x-icon" href="favicon.ico" />
 <title>QR Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
@@ -16,10 +15,23 @@
     --mono: 'DM Mono', monospace; --serif: 'DM Serif Display', serif;
   }
   body { font-family: var(--mono); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1.5rem 4rem; }
-  header { text-align: center; margin-bottom: 2.5rem; }
+  header { text-align: center; margin-bottom: 2rem; }
   header h1 { font-family: var(--serif); font-size: 2.8rem; font-weight: 400; letter-spacing: -0.5px; color: var(--text); line-height: 1.1; }
   header p { font-size: 0.78rem; color: var(--muted); margin-top: 0.5rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 0; width: 100%; max-width: 580px; }
+  .tab-btn { flex: 1; padding: 0.7rem 1rem; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--bg); color: var(--muted); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
+  .tab-btn:first-child { border-radius: 8px 0 0 0; }
+  .tab-btn:last-child { border-radius: 0 8px 0 0; }
+  .tab-btn.active { background: var(--surface); color: var(--text); border-bottom-color: var(--surface); font-weight: 500; }
+  .tab-btn:not(.active):hover { color: var(--text); background: #EEE9E0; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); padding: 2rem; width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .tab-panel { display: none; flex-direction: column; gap: 1.5rem; }
+  .tab-panel.active { display: flex; }
+
   .field > label:first-child { display: block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
   .field input[type="text"] { width: 100%; padding: 0.65rem 0.9rem; font-family: var(--mono); font-size: 0.88rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
   .field input[type="text"]:focus { border-color: var(--accent); }
@@ -47,7 +59,7 @@
   .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .upload-zone p { font-size: 0.78rem; color: var(--muted); pointer-events: none; }
   .upload-zone p span { color: var(--accent-dark); font-weight: 500; }
-  #upload-name { font-size: 0.75rem; color: var(--accent-dark); margin-top: 0.4rem; }
+  .upload-name { font-size: 0.75rem; color: var(--accent-dark); margin-top: 0.4rem; }
   .logo-size-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
   .logo-size-row label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
   .logo-size-row input[type="range"] { flex: 1; accent-color: var(--accent); }
@@ -58,7 +70,7 @@
   .btn-generate:active { transform: scale(0.99); }
   .output-section { display: none; flex-direction: column; align-items: center; gap: 1rem; margin-top: 0.5rem; }
   .output-section.visible { display: flex; }
-  #qr-canvas { border-radius: 10px; border: 1px solid var(--border); display: block; background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%); background-size: 12px 12px; background-position: 0 0,0 6px,6px -6px,-6px 0; background-color: #eee; }
+  .qr-canvas-display { border-radius: 10px; border: 1px solid var(--border); display: block; background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%); background-size: 12px 12px; background-position: 0 0,0 6px,6px -6px,-6px 0; background-color: #eee; }
   .download-row { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
   .btn-download { padding: 0.65rem 1.5rem; font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
   .btn-download:hover { background: var(--bg); border-color: var(--accent); color: var(--accent-dark); }
@@ -66,6 +78,17 @@
   .btn-download-large:hover { background: var(--accent-dark); }
   .hint { font-size: 0.72rem; color: var(--muted); text-align: center; }
   .error { font-size: 0.78rem; color: #B05050; display: none; }
+
+  /* Dither tab specific */
+  .dither-preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .dither-img-preview { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: none; }
+  .slider-row { display: flex; align-items: center; gap: 0.75rem; }
+  .slider-row label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; min-width: 110px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .slider-row span { font-size: 0.8rem; color: var(--muted); min-width: 36px; text-align: right; }
+  .dither-note { font-size: 0.74rem; color: var(--muted); line-height: 1.6; padding: 0.75rem; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+  .dither-note strong { color: var(--text); }
+
   footer { margin-top: 3rem; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
 </style>
 </head>
@@ -76,270 +99,218 @@
   <p>Make a code, share it instantly</p>
 </header>
 
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('standard')">Standard</button>
+  <button class="tab-btn" onclick="switchTab('dither')">Dithered</button>
+</div>
+
 <div class="card">
 
-  <div class="field">
-    <label>URL or Text</label>
-    <input type="text" id="qr-input" placeholder="https://..." />
-  </div>
+  <!-- ══ STANDARD TAB ══════════════════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-standard">
 
-  <div class="row">
     <div class="field">
-      <label>QR Color</label>
-      <div class="color-row">
-        <input type="color" id="color-picker" value="#000000" />
-        <input type="text" id="color-hex" value="#000000" maxlength="7" />
+      <label>URL or Text</label>
+      <input type="text" id="qr-input" placeholder="https://..." />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>QR Color</label>
+        <div class="color-row">
+          <input type="color" id="color-picker" value="#000000" />
+          <input type="text" id="color-hex" value="#000000" maxlength="7" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="map-colors" />
+          <span><strong>MAP Colors</strong> &mdash; #8EA9AD</span>
+        </label>
       </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="map-colors" />
-        <span><strong>MAP Colors</strong> &mdash; #8EA9AD</span>
+      <div class="field">
+        <label>Background</label>
+        <div class="color-row" id="bg-color-row">
+          <input type="color" id="bg-picker" value="#ffffff" />
+          <input type="text" id="bg-hex" value="#FFFFFF" maxlength="7" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="transparent-bg" />
+          <span>Transparent background</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Shape Pickers -->
+    <div class="shape-section">
+      <div>
+        <span class="shape-group-label">Pattern (Body)</span>
+        <div class="shape-grid" id="pattern-grid"></div>
+      </div>
+      <div>
+        <span class="shape-group-label">Marker (Eye Frame)</span>
+        <div class="shape-grid" id="marker-grid"></div>
+      </div>
+      <div>
+        <span class="shape-group-label">Marker Inner (Eye Ball)</span>
+        <div class="shape-grid" id="marker-in-grid"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Center Image (optional)</label>
+      <div class="upload-zone">
+        <input type="file" id="logo-input" accept="image/*" />
+        <p><span>Choose a file</span> or drag and drop</p>
+        <p class="upload-name" id="upload-name"></p>
+      </div>
+      <div class="logo-size-row">
+        <label>Logo size</label>
+        <input type="range" id="logo-size" min="10" max="30" value="20" step="1" />
+        <span id="logo-size-val">20%</span>
+      </div>
+    </div>
+
+    <p class="error" id="qr-error"></p>
+    <button class="btn-generate" onclick="generate()">Generate QR Code</button>
+
+    <div class="output-section" id="output">
+      <canvas id="qr-canvas" class="qr-canvas-display"></canvas>
+      <div class="download-row">
+        <button class="btn-download" onclick="downloadQR(1)">Download PNG</button>
+        <button class="btn-download-large" onclick="downloadQR(4)">Download Large PNG</button>
+      </div>
+      <p class="hint">Or right-click the QR code above and choose "Save image as..."</p>
+    </div>
+
+  </div><!-- /tab-standard -->
+
+  <!-- ══ DITHER TAB ════════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-dither">
+
+    <div class="field">
+      <label>URL or Text</label>
+      <input type="text" id="dither-input" placeholder="https://..." />
+    </div>
+
+    <div class="field">
+      <label>Dither Image</label>
+      <div class="upload-zone">
+        <input type="file" id="dither-img-input" accept="image/*" />
+        <p><span>Choose an image</span> to embed into the QR pattern</p>
+        <p class="upload-name" id="dither-img-name"></p>
+      </div>
+      <div class="dither-preview-wrap" style="margin-top:0.75rem;">
+        <img id="dither-img-preview" class="dither-img-preview" alt="Preview" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Settings</label>
+
+      <div class="slider-row" style="margin-top:0.25rem;">
+        <label>Min Brightness</label>
+        <input type="range" id="dither-bmin" min="0" max="50" value="10" step="1" />
+        <span id="dither-bmin-val">10%</span>
+      </div>
+      <div class="slider-row" style="margin-top:0.5rem;">
+        <label>Max Brightness</label>
+        <input type="range" id="dither-bmax" min="50" max="100" value="90" step="1" />
+        <span id="dither-bmax-val">90%</span>
+      </div>
+      <div class="slider-row" style="margin-top:0.5rem;">
+        <label>Module Scale</label>
+        <input type="range" id="dither-scale" min="6" max="20" value="12" step="1" />
+        <span id="dither-scale-val">12px</span>
+      </div>
+
+      <label class="checkbox-row" style="margin-top:0.75rem;">
+        <input type="checkbox" id="dither-invert" />
+        <span>Dark background (invert)</span>
+      </label>
+      <label class="checkbox-row" style="margin-top:0.4rem;">
+        <input type="checkbox" id="dither-diffuse-fixed" checked />
+        <span>Diffuse error through fixed modules</span>
       </label>
     </div>
-    <div class="field">
-      <label>Background</label>
-      <div class="color-row" id="bg-color-row">
-        <input type="color" id="bg-picker" value="#ffffff" />
-        <input type="text" id="bg-hex" value="#FFFFFF" maxlength="7" />
+
+    <div class="dither-note">
+      <strong>How it works:</strong> The QR is generated at Level H (30% error correction). Your image is dithered across the flexible modules using Floyd-Steinberg error diffusion. Fixed modules (finder eyes, timing, format) are never altered so the code always scans.
+    </div>
+
+    <p class="error" id="dither-error"></p>
+    <button class="btn-generate" onclick="generateDither()">Generate Dithered QR</button>
+
+    <div class="output-section" id="dither-output">
+      <canvas id="dither-canvas" class="qr-canvas-display"></canvas>
+      <div class="download-row">
+        <button class="btn-download" onclick="downloadDither(1)">Download PNG</button>
+        <button class="btn-download-large" onclick="downloadDither(3)">Download Large PNG</button>
       </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="transparent-bg" />
-        <span>Transparent background</span>
-      </label>
+      <p class="hint">Or right-click the QR code above and choose "Save image as..."</p>
     </div>
-  </div>
 
-  <!-- Shape Pickers -->
-  <div class="shape-section">
-    <div>
-      <span class="shape-group-label">Pattern (Body)</span>
-      <div class="shape-grid" id="pattern-grid"></div>
-    </div>
-    <div>
-      <span class="shape-group-label">Marker (Eye Frame)</span>
-      <div class="shape-grid" id="marker-grid"></div>
-    </div>
-    <div>
-      <span class="shape-group-label">Marker Inner (Eye Ball)</span>
-      <div class="shape-grid" id="marker-in-grid"></div>
-    </div>
-  </div>
+  </div><!-- /tab-dither -->
 
-  <div class="field">
-    <label>Center Image (optional)</label>
-    <div class="upload-zone">
-      <input type="file" id="logo-input" accept="image/*" />
-      <p><span>Choose a file</span> or drag and drop</p>
-      <p id="upload-name"></p>
-    </div>
-    <div class="logo-size-row">
-      <label>Logo size</label>
-      <input type="range" id="logo-size" min="10" max="30" value="20" step="1" />
-      <span id="logo-size-val">20%</span>
-    </div>
-  </div>
-
-  <p class="error" id="qr-error"></p>
-  <button class="btn-generate" onclick="generate()">Generate QR Code</button>
-
-  <div class="output-section" id="output">
-    <canvas id="qr-canvas"></canvas>
-    <div class="download-row">
-      <button class="btn-download" onclick="downloadQR(1)">Download PNG</button>
-      <button class="btn-download-large" onclick="downloadQR(4)">Download Large PNG</button>
-    </div>
-    <p class="hint">Or right-click the QR code above and choose "Save image as..."</p>
-  </div>
-
-</div>
+</div><!-- /card -->
 
 <footer>Spengeman Family Personal Tool</footer>
 
-<!-- qrcode-generator exposes raw module matrix -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const MAP_COLOR = '#8EA9AD';
 const PADDING = 28;
 const QR_SIZE = 280;
 let logoDataURL = null;
-let selPattern = 'default';
-let selMarker  = 'default';
-let selMarkerIn = 'default';
+let ditherImgDataURL = null;
+let selPattern = 'default', selMarker = 'default', selMarkerIn = 'default';
 
-// ─── SVG icon builders for pickers ───────────────────────────────────────────
-// Each returns an SVG string for the 32x32 preview icon
-
-function iconSquare() {
-  return `<rect x="4" y="4" width="24" height="24" fill="currentColor"/>`;
-}
-function iconCircle(cx=16,cy=16,r=12) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor"/>`;
-}
-function iconRounded(rx=5) {
-  return `<rect x="4" y="4" width="24" height="24" rx="${rx}" fill="currentColor"/>`;
-}
-function iconDiamond() {
-  return `<polygon points="16,3 29,16 16,29 3,16" fill="currentColor"/>`;
-}
-function iconStar(pts=5,or=12,ir=5,cx=16,cy=16) {
-  let d='';
-  for(let i=0;i<pts*2;i++){
-    const a=(i*Math.PI/pts)-Math.PI/2;
-    const r=i%2===0?or:ir;
-    d+=(i===0?'M':'L')+(cx+r*Math.cos(a)).toFixed(2)+','+(cy+r*Math.sin(a)).toFixed(2);
-  }
-  return `<path d="${d}Z" fill="currentColor"/>`;
-}
-function iconCross() {
-  return `<polygon points="11,4 21,4 21,11 28,11 28,21 21,21 21,28 11,28 11,21 4,21 4,11 11,11" fill="currentColor"/>`;
-}
-function iconPlus() {
-  return `<rect x="12" y="4" width="8" height="24" fill="currentColor"/><rect x="4" y="12" width="24" height="8" fill="currentColor"/>`;
-}
-function iconX() {
-  return `<line x1="4" y1="4" x2="28" y2="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><line x1="28" y1="4" x2="4" y2="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`;
-}
-function iconHeart() {
-  return `<path d="M16,27 C16,27 4,19 4,11 C4,7 7,4 11,5 C13,5.5 15,7 16,9 C17,7 19,5.5 21,5 C25,4 28,7 28,11 C28,19 16,27 16,27Z" fill="currentColor"/>`;
-}
-function iconBlob() {
-  return `<path d="M16,4 C22,4 28,8 28,14 C28,20 24,28 16,28 C8,28 4,20 4,14 C4,8 10,4 16,4Z" fill="currentColor"/>`;
-}
-function iconEllipse() {
-  return `<ellipse cx="16" cy="16" rx="12" ry="8" fill="currentColor"/>`;
-}
-function iconDiamond2() {
-  return `<rect x="8" y="8" width="16" height="16" transform="rotate(45 16 16)" fill="currentColor"/>`;
-}
-function iconSparkle() {
-  return iconStar(4,13,5,16,16);
-}
-function iconDanger() {
-  return `<polygon points="16,3 30,28 2,28" fill="currentColor"/>`;
-}
-function iconRibbon() {
-  return `<path d="M4,4 L28,4 L28,20 L16,28 L4,20Z" fill="currentColor"/>`;
-}
-function iconOriental() {
-  return `<rect x="4" y="4" width="10" height="10" rx="2" fill="currentColor"/><rect x="18" y="4" width="10" height="10" rx="2" fill="currentColor"/><rect x="4" y="18" width="10" height="10" rx="2" fill="currentColor"/><rect x="18" y="18" width="10" height="10" rx="2" fill="currentColor"/>`;
-}
-function iconShake() {
-  return `<rect x="4" y="4" width="24" height="24" rx="4" fill="currentColor" transform="rotate(15 16 16)"/>`;
-}
-function iconSpecCircle() {
-  return `<circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="16" cy="16" r="4" fill="currentColor"/>`;
-}
-function iconSpecDiamond() {
-  return `<polygon points="16,3 29,16 16,29 3,16" fill="none" stroke="currentColor" stroke-width="4"/><polygon points="16,9 23,16 16,23 9,16" fill="currentColor"/>`;
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', ['standard','dither'][i]===name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
 }
 
-// Marker (eye frame) icons — show as frame outlines
-function iconFrameSquare() {
-  return `<rect x="3" y="3" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4"/>`;
-}
-function iconFrameRounded() {
-  return `<rect x="3" y="3" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="4"/>`;
-}
-function iconFrameCircle() {
-  return `<circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="4"/>`;
-}
-function iconFrameDrop() {
-  return `<path d="M16,3 C22,3 28,8 28,14 C28,22 16,29 16,29 C16,29 4,22 4,14 C4,8 10,3 16,3Z" fill="none" stroke="currentColor" stroke-width="3"/>`;
-}
-function iconFrameLeaf() {
-  return `<path d="M3,3 Q29,3 29,29 Q3,29 3,3Z" fill="none" stroke="currentColor" stroke-width="3"/>`;
-}
-function iconFrameFlower() {
-  let p='';
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
-    const bx=16+10*Math.cos(a), by=16+10*Math.sin(a);
-    p+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="currentColor" opacity="0.9"/>`;
-  }
-  return p+`<circle cx="16" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="3"/>`;
-}
-function iconFrameFlurry() {
-  return iconStar(6,13,8,16,16)+`<circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/>`;
-}
-function iconFrameSdoz() {
-  return `<rect x="3" y="3" width="26" height="26" rx="13" fill="none" stroke="currentColor" stroke-width="4"/>`;
-}
-function iconFrameSquareCircle() {
-  return `<rect x="3" y="3" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="6" fill="currentColor"/>`;
-}
-function iconFrameDropEye() {
-  return `<path d="M16,3 C22,3 28,9 28,16 C28,23 22,29 16,29 C10,29 4,23 4,16 C4,9 10,3 16,3Z" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="16" cy="16" rx="5" ry="7" fill="currentColor"/>`;
-}
+// ── Shape icons ───────────────────────────────────────────────────────────────
+const iconSquare      = () => `<rect x="4" y="4" width="24" height="24" fill="currentColor"/>`;
+const iconCircle      = () => `<circle cx="16" cy="16" r="12" fill="currentColor"/>`;
+const iconRounded     = (rx=5) => `<rect x="4" y="4" width="24" height="24" rx="${rx}" fill="currentColor"/>`;
+const iconDiamond     = () => `<polygon points="16,3 29,16 16,29 3,16" fill="currentColor"/>`;
+const iconStar        = (pts=5,or=12,ir=5) => { let d=''; for(let i=0;i<pts*2;i++){const a=(i*Math.PI/pts)-Math.PI/2,r=i%2===0?or:ir;d+=(i===0?'M':'L')+(16+r*Math.cos(a)).toFixed(2)+','+(16+r*Math.sin(a)).toFixed(2);}return`<path d="${d}Z" fill="currentColor"/>`; };
+const iconCross       = () => `<polygon points="11,4 21,4 21,11 28,11 28,21 21,21 21,28 11,28 11,21 4,21 4,11 11,11" fill="currentColor"/>`;
+const iconPlus        = () => `<rect x="12" y="4" width="8" height="24" fill="currentColor"/><rect x="4" y="12" width="24" height="8" fill="currentColor"/>`;
+const iconX           = () => `<line x1="4" y1="4" x2="28" y2="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><line x1="28" y1="4" x2="4" y2="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`;
+const iconHeart       = () => `<path d="M16,27 C16,27 4,19 4,11 C4,7 7,4 11,5 C13,5.5 15,7 16,9 C17,7 19,5.5 21,5 C25,4 28,7 28,11 C28,19 16,27 16,27Z" fill="currentColor"/>`;
+const iconBlob        = () => `<path d="M16,4 C22,4 28,8 28,14 C28,20 24,28 16,28 C8,28 4,20 4,14 C4,8 10,4 16,4Z" fill="currentColor"/>`;
+const iconEllipse     = () => `<ellipse cx="16" cy="16" rx="12" ry="8" fill="currentColor"/>`;
+const iconDanger      = () => `<polygon points="16,3 30,28 2,28" fill="currentColor"/>`;
+const iconRibbon      = () => `<path d="M4,4 L28,4 L28,20 L16,28 L4,20Z" fill="currentColor"/>`;
+const iconOriental    = () => `<rect x="4" y="4" width="10" height="10" rx="2" fill="currentColor"/><rect x="18" y="4" width="10" height="10" rx="2" fill="currentColor"/><rect x="4" y="18" width="10" height="10" rx="2" fill="currentColor"/><rect x="18" y="18" width="10" height="10" rx="2" fill="currentColor"/>`;
+const iconShake       = () => `<rect x="4" y="4" width="24" height="24" rx="4" fill="currentColor" transform="rotate(15 16 16)"/>`;
+const iconSpecCircle  = () => `<circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="16" cy="16" r="4" fill="currentColor"/>`;
+const iconSpecDiamond = () => `<polygon points="16,3 29,16 16,29 3,16" fill="none" stroke="currentColor" stroke-width="4"/><polygon points="16,9 23,16 16,23 9,16" fill="currentColor"/>`;
+const iconFrameSquare = () => `<rect x="3" y="3" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4"/>`;
+const iconFrameRounded= () => `<rect x="3" y="3" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="4"/>`;
+const iconFrameCircle = () => `<circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="4"/>`;
+const iconFrameDrop   = () => `<path d="M16,3 C22,3 28,8 28,14 C28,22 16,29 16,29 C16,29 4,22 4,14 C4,8 10,3 16,3Z" fill="none" stroke="currentColor" stroke-width="3"/>`;
+const iconFrameLeaf   = () => `<path d="M3,3 Q29,3 29,29 Q3,29 3,3Z" fill="none" stroke="currentColor" stroke-width="3"/>`;
+const iconFrameFlower = () => { let p=''; for(let i=0;i<8;i++){const a=i*Math.PI/4,bx=16+10*Math.cos(a),by=16+10*Math.sin(a);p+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="currentColor" opacity="0.9"/>`;} return p+`<circle cx="16" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="3"/>`; };
+const iconFrameFlurry = () => iconStar(6,13,8)+`<circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/>`;
+const iconFrameSdoz   = () => `<rect x="3" y="3" width="26" height="26" rx="13" fill="none" stroke="currentColor" stroke-width="4"/>`;
+const iconFrameSqCirc = () => `<rect x="3" y="3" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="6" fill="currentColor"/>`;
+const iconFrameDropEye= () => `<path d="M16,3 C22,3 28,9 28,16 C28,23 22,29 16,29 C10,29 4,23 4,16 C4,9 10,3 16,3Z" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="16" cy="16" rx="5" ry="7" fill="currentColor"/>`;
+const iconBallSun     = () => { let r=''; for(let i=0;i<8;i++){const a=i*Math.PI/4;r+=`<line x1="${(16+7*Math.cos(a)).toFixed(1)}" y1="${(16+7*Math.sin(a)).toFixed(1)}" x2="${(16+12*Math.cos(a)).toFixed(1)}" y2="${(16+12*Math.sin(a)).toFixed(1)}" stroke="currentColor" stroke-width="2.5"/>`;} return r+`<circle cx="16" cy="16" r="6" fill="currentColor"/>`; };
 
-// Marker inner icons — solid fills
-function iconBallSun() {
-  let r='';
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
-    r+=`<line x1="${(16+7*Math.cos(a)).toFixed(1)}" y1="${(16+7*Math.sin(a)).toFixed(1)}" x2="${(16+12*Math.cos(a)).toFixed(1)}" y2="${(16+12*Math.sin(a)).toFixed(1)}" stroke="currentColor" stroke-width="2.5"/>`;
-  }
-  return r+`<circle cx="16" cy="16" r="6" fill="currentColor"/>`;
-}
+const PATTERNS   = [{id:'default',l:'Default',i:iconSquare()},{id:'circle',l:'Circle',i:iconCircle()},{id:'ellipse',l:'Ellipse',i:iconEllipse()},{id:'rounded',l:'Rounded',i:iconRounded(5)},{id:'diamond',l:'Diamond',i:iconDiamond()},{id:'star',l:'Star',i:iconStar()},{id:'sparkle',l:'Sparkle',i:iconStar(4,12,5)},{id:'cross',l:'Cross',i:iconCross()},{id:'plus',l:'Plus',i:iconPlus()},{id:'x',l:'X',i:iconX()},{id:'heart',l:'Heart',i:iconHeart()},{id:'danger',l:'Triangle',i:iconDanger()},{id:'blob',l:'Blob',i:iconBlob()},{id:'shake',l:'Shake',i:iconShake()},{id:'ribbon',l:'Ribbon',i:iconRibbon()},{id:'oriental',l:'Oriental',i:iconOriental()},{id:'special-circle',l:'Spl Circle',i:iconSpecCircle()},{id:'special-diamond',l:'Spl Diamond',i:iconSpecDiamond()}];
+const MARKERS    = [{id:'default',l:'Default',i:iconFrameSquare()},{id:'rounded',l:'Rounded',i:iconFrameRounded()},{id:'sdoz',l:'Pill',i:iconFrameSdoz()},{id:'circle',l:'Circle',i:iconFrameCircle()},{id:'drop',l:'Drop',i:iconFrameDrop()},{id:'dropeye',l:'Drop Eye',i:iconFrameDropEye()},{id:'leaf',l:'Leaf',i:iconFrameLeaf()},{id:'flower',l:'Flower',i:iconFrameFlower()},{id:'flurry',l:'Flurry',i:iconFrameFlurry()},{id:'squarecircle',l:'Sq+Circle',i:iconFrameSqCirc()}];
+const MARKERS_IN = [{id:'default',l:'Default',i:iconSquare()},{id:'circle',l:'Circle',i:iconCircle()},{id:'rounded',l:'Rounded',i:iconRounded(5)},{id:'sdoz',l:'Pill',i:iconRounded(12)},{id:'diamond',l:'Diamond',i:iconDiamond()},{id:'star',l:'Star',i:iconStar()},{id:'cross',l:'Cross',i:iconCross()},{id:'plus',l:'Plus',i:iconPlus()},{id:'x',l:'X',i:iconX()},{id:'heart',l:'Heart',i:iconHeart()},{id:'danger',l:'Triangle',i:iconDanger()},{id:'sun',l:'Sun',i:iconBallSun()},{id:'drop',l:'Drop',i:iconFrameDrop()},{id:'blob',l:'Blob',i:iconBlob()}];
 
-// ─── Shape definitions ────────────────────────────────────────────────────────
-const PATTERNS = [
-  { id:'default',            label:'Default',         icon: iconSquare() },
-  { id:'circle',             label:'Circle',          icon: iconCircle() },
-  { id:'ellipse',            label:'Ellipse',         icon: iconEllipse() },
-  { id:'rounded',            label:'Rounded',         icon: iconRounded(5) },
-  { id:'diamond',            label:'Diamond',         icon: iconDiamond() },
-  { id:'star',               label:'Star',            icon: iconStar() },
-  { id:'sparkle',            label:'Sparkle',         icon: iconSparkle() },
-  { id:'cross',              label:'Cross',           icon: iconCross() },
-  { id:'plus',               label:'Plus',            icon: iconPlus() },
-  { id:'x',                  label:'X',               icon: iconX() },
-  { id:'heart',              label:'Heart',           icon: iconHeart() },
-  { id:'danger',             label:'Triangle',        icon: iconDanger() },
-  { id:'blob',               label:'Blob',            icon: iconBlob() },
-  { id:'shake',              label:'Shake',           icon: iconShake() },
-  { id:'ribbon',             label:'Ribbon',          icon: iconRibbon() },
-  { id:'oriental',           label:'Oriental',        icon: iconOriental() },
-  { id:'special-circle',     label:'Spl Circle',      icon: iconSpecCircle() },
-  { id:'special-diamond',    label:'Spl Diamond',     icon: iconSpecDiamond() },
-];
-
-const MARKERS = [
-  { id:'default',       label:'Default',       icon: iconFrameSquare() },
-  { id:'rounded',       label:'Rounded',       icon: iconFrameRounded() },
-  { id:'sdoz',          label:'Pill',          icon: iconFrameSdoz() },
-  { id:'circle',        label:'Circle',        icon: iconFrameCircle() },
-  { id:'drop',          label:'Drop',          icon: iconFrameDrop() },
-  { id:'dropeye',       label:'Drop Eye',      icon: iconFrameDropEye() },
-  { id:'leaf',          label:'Leaf',          icon: iconFrameLeaf() },
-  { id:'flower',        label:'Flower',        icon: iconFrameFlower() },
-  { id:'flurry',        label:'Flurry',        icon: iconFrameFlurry() },
-  { id:'squarecircle',  label:'Sq+Circle',     icon: iconFrameSquareCircle() },
-];
-
-const MARKERS_IN = [
-  { id:'default',   label:'Default',   icon: iconSquare() },
-  { id:'circle',    label:'Circle',    icon: iconCircle() },
-  { id:'rounded',   label:'Rounded',   icon: iconRounded(5) },
-  { id:'sdoz',      label:'Pill',      icon: iconRounded(12) },
-  { id:'diamond',   label:'Diamond',   icon: iconDiamond() },
-  { id:'star',      label:'Star',      icon: iconStar() },
-  { id:'cross',     label:'Cross',     icon: iconCross() },
-  { id:'plus',      label:'Plus',      icon: iconPlus() },
-  { id:'x',         label:'X',         icon: iconX() },
-  { id:'heart',     label:'Heart',     icon: iconHeart() },
-  { id:'danger',    label:'Triangle',  icon: iconDanger() },
-  { id:'sun',       label:'Sun',       icon: iconBallSun() },
-  { id:'drop',      label:'Drop',      icon: iconFrameDrop() },
-  { id:'blob',      label:'Blob',      icon: iconBlob() },
-];
-
-// ─── Build picker grids ───────────────────────────────────────────────────────
 function buildGrid(containerId, shapes, selectedId, onSelect) {
   const grid = document.getElementById(containerId);
   shapes.forEach(shape => {
     const el = document.createElement('div');
     el.className = 'shape-opt' + (shape.id === selectedId ? ' selected' : '');
-    el.title = shape.label;
-    el.innerHTML = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="color:#2A2520">${shape.icon}</svg>`;
+    el.title = shape.l;
+    el.innerHTML = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="color:#2A2520">${shape.i}</svg>`;
     el.addEventListener('click', () => {
       grid.querySelectorAll('.shape-opt').forEach(e => e.classList.remove('selected'));
       el.classList.add('selected');
@@ -348,426 +319,403 @@ function buildGrid(containerId, shapes, selectedId, onSelect) {
     grid.appendChild(el);
   });
 }
-
 buildGrid('pattern-grid',   PATTERNS,   selPattern,   id => { selPattern   = id; });
 buildGrid('marker-grid',    MARKERS,    selMarker,    id => { selMarker    = id; });
 buildGrid('marker-in-grid', MARKERS_IN, selMarkerIn,  id => { selMarkerIn = id; });
 
-// ─── Color controls ───────────────────────────────────────────────────────────
+// ── Color controls ────────────────────────────────────────────────────────────
 function isValidHex(h) { return /^#[0-9A-Fa-f]{6}$/.test(h); }
-
 function syncColor(pickerId, hexId, onchange) {
-  const picker = document.getElementById(pickerId);
-  const hex = document.getElementById(hexId);
-  picker.addEventListener('input', () => { hex.value = picker.value.toUpperCase(); if (onchange) onchange(hex.value); });
+  const picker = document.getElementById(pickerId), hex = document.getElementById(hexId);
+  picker.addEventListener('input', () => { hex.value = picker.value.toUpperCase(); if(onchange) onchange(hex.value); });
   hex.addEventListener('input', () => {
-    let v = hex.value.startsWith('#') ? hex.value : '#' + hex.value;
-    if (isValidHex(v)) picker.value = v;
+    let v = hex.value.startsWith('#') ? hex.value : '#'+hex.value;
+    if(isValidHex(v)) picker.value = v;
     hex.value = hex.value.toUpperCase();
-    if (onchange) onchange(hex.value);
+    if(onchange) onchange(hex.value);
   });
 }
-
-syncColor('color-picker', 'color-hex', val => {
-  document.getElementById('map-colors').checked = (val === MAP_COLOR);
-});
-syncColor('bg-picker', 'bg-hex', null);
-
+syncColor('color-picker','color-hex', val => { document.getElementById('map-colors').checked = (val===MAP_COLOR); });
+syncColor('bg-picker','bg-hex', null);
 document.getElementById('map-colors').addEventListener('change', function() {
   const c = this.checked ? MAP_COLOR : '#000000';
   document.getElementById('color-picker').value = c;
   document.getElementById('color-hex').value = c;
 });
-
 document.getElementById('transparent-bg').addEventListener('change', function() {
   const row = document.getElementById('bg-color-row');
   row.style.opacity = this.checked ? '0.35' : '1';
   row.style.pointerEvents = this.checked ? 'none' : '';
 });
-
 document.getElementById('logo-input').addEventListener('change', function() {
-  const file = this.files[0]; if (!file) return;
+  const file = this.files[0]; if(!file) return;
   document.getElementById('upload-name').textContent = file.name;
+  const reader = new FileReader(); reader.onload = e => { logoDataURL = e.target.result; }; reader.readAsDataURL(file);
+});
+document.getElementById('logo-size').addEventListener('input', function() { document.getElementById('logo-size-val').textContent = this.value+'%'; });
+document.getElementById('qr-input').addEventListener('keydown', e => { if(e.key==='Enter') generate(); });
+
+// Dither image upload
+document.getElementById('dither-img-input').addEventListener('change', function() {
+  const file = this.files[0]; if(!file) return;
+  document.getElementById('dither-img-name').textContent = file.name;
   const reader = new FileReader();
-  reader.onload = e => { logoDataURL = e.target.result; };
+  reader.onload = e => {
+    ditherImgDataURL = e.target.result;
+    const prev = document.getElementById('dither-img-preview');
+    prev.src = e.target.result;
+    prev.style.display = 'block';
+  };
   reader.readAsDataURL(file);
 });
 
-document.getElementById('logo-size').addEventListener('input', function() {
-  document.getElementById('logo-size-val').textContent = this.value + '%';
+// Dither sliders
+['dither-bmin','dither-bmax','dither-scale'].forEach(id => {
+  const el = document.getElementById(id);
+  const valEl = document.getElementById(id+'-val');
+  el.addEventListener('input', () => {
+    valEl.textContent = id==='dither-scale' ? el.value+'px' : el.value+'%';
+  });
 });
-
-document.getElementById('qr-input').addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+document.getElementById('dither-input').addEventListener('keydown', e => { if(e.key==='Enter') generateDither(); });
 
 function getColor(hexId, pickerId) {
   const h = document.getElementById(hexId).value;
   return isValidHex(h) ? h : document.getElementById(pickerId).value;
 }
 
-// ─── QR matrix via qrcode-generator ──────────────────────────────────────────
+// ── QR matrix ─────────────────────────────────────────────────────────────────
 function getMatrix(text) {
-  const qr = qrcode(0, 'H');
-  qr.addData(text);
-  qr.make();
+  const qr = qrcode(0,'H'); qr.addData(text); qr.make();
   const count = qr.getModuleCount();
   const matrix = [];
-  for (let r = 0; r < count; r++) {
-    matrix[r] = [];
-    for (let c = 0; c < count; c++) {
-      matrix[r][c] = qr.isDark(r, c) ? 1 : 0;
+  for(let r=0;r<count;r++){matrix[r]=[];for(let c=0;c<count;c++) matrix[r][c]=qr.isDark(r,c)?1:0;}
+  return {matrix,count};
+}
+
+// Build function pattern mask: same module value across two different mask patterns = fixed
+function getFunctionMask(text) {
+  function makeQR(mp) {
+    const q = qrcode(0,'H'); q.addData(text);
+    // qrcode-generator doesn't expose mask pattern selection directly
+    // so we use XOR approach: generate normally then check which modules never change
+    q.make(); return q;
+  }
+  // Alternative: build mask geometrically from QR spec
+  // Finder patterns: (0..6, 0..6), (0..6, n-7..n-1), (n-7..n-1, 0..6)
+  // Separators: row/col 7 adjacent to finders
+  // Timing: row 6 and col 6
+  // Format info: around finders
+  // Alignment patterns: depends on version
+  // Dark module: (4*version+9, 8)
+  // We'll use the two-mask XOR method with a workaround:
+  // Compare matrix with its inverse mask (just flip data modules) - complex
+  // Simpler: enumerate fixed regions from spec for the generated version
+  const qr = qrcode(0,'H'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount();
+  const fixed = Array.from({length:n},()=>Array(n).fill(false));
+
+  // Finder patterns (7x7) + separators (1 wide)
+  const markFixed = (r1,c1,r2,c2) => {
+    for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++) if(r>=0&&r<n&&c>=0&&c<n) fixed[r][c]=true;
+  };
+  markFixed(0,0,8,8);        // top-left finder + separator + format
+  markFixed(0,n-8,8,n-1);   // top-right finder + separator + format
+  markFixed(n-8,0,n-1,8);   // bottom-left finder + separator + format
+
+  // Timing patterns
+  for(let i=8;i<n-8;i++){fixed[6][i]=true;fixed[i][6]=true;}
+
+  // Alignment patterns (version-dependent — qrcode-generator handles version auto)
+  // For version 1: none. For version 2+: use alignment table
+  // Safe approach: mark any module that is "module 5x5 alignment pattern center"
+  // Alignment pattern positions from spec:
+  const ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  // Detect version from module count: n = 4*v+17
+  const v = (n-17)/4;
+  if(ALIGN[v]) {
+    const pos = ALIGN[v];
+    for(let i=0;i<pos.length;i++) for(let j=0;j<pos.length;j++) {
+      const cr=pos[i], cc=pos[j];
+      // Skip if overlaps finder
+      if((cr<=8&&cc<=8)||(cr<=8&&cc>=n-8)||(cr>=n-8&&cc<=8)) continue;
+      markFixed(cr-2,cc-2,cr+2,cc+2);
     }
   }
-  return { matrix, count };
+
+  // Format info + dark module
+  for(let i=0;i<9;i++){fixed[8][i]=true;fixed[i][8]=true;}
+  for(let i=0;i<8;i++){fixed[n-1-i][8]=true;fixed[8][n-1-i]=true;}
+  if(v>=7) {markFixed(0,n-11,5,n-9);markFixed(n-11,0,n-9,5);}
+  fixed[n-8][8]=true; // dark module
+
+  return {fixed, matrix: Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>qr.isDark(r,c)?1:0)), count:n};
 }
 
-// ─── Finder pattern detection ─────────────────────────────────────────────────
-// Returns true if [row,col] is inside any of the 3 finder pattern 7x7 zones
-// (including the 1-module separator border around each finder)
-function isFinderZone(r, c, count) {
-  const last = count - 1;
-  // top-left 0..7
-  if (r <= 7 && c <= 7) return true;
-  // top-right
-  if (r <= 7 && c >= last - 7) return true;
-  // bottom-left
-  if (r >= last - 7 && c <= 7) return true;
-  return false;
-}
+// ── Standard QR drawing helpers ───────────────────────────────────────────────
+function isFinderZone(r,c,count){const last=count-1;return(r<=7&&c<=7)||(r<=7&&c>=last-7)||(r>=last-7&&c<=7);}
 
-// ─── Canvas shape drawers ─────────────────────────────────────────────────────
-// All draw a single module cell at pixel (px, py) with size `s`
-
-function drawModuleShape(ctx, shape, px, py, s, color) {
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  const cx = px + s/2, cy = py + s/2, r = s/2 * 0.92;
+function drawModuleShape(ctx,shape,px,py,s,color){
+  ctx.fillStyle=color; ctx.strokeStyle=color;
+  const cx=px+s/2,cy=py+s/2,r=s/2*0.92;
   ctx.beginPath();
-  switch(shape) {
-    case 'circle':
-      ctx.arc(cx, cy, r, 0, Math.PI*2); break;
-    case 'ellipse':
-      ctx.ellipse(cx, cy, r, r*0.6, 0, 0, Math.PI*2); break;
-    case 'rounded':
-      roundedRect(ctx, px+0.5, py+0.5, s-1, s-1, s*0.28); break;
-    case 'diamond':
-      ctx.moveTo(cx, py); ctx.lineTo(px+s, cy); ctx.lineTo(cx, py+s); ctx.lineTo(px, cy); break;
-    case 'star':
-      starPath(ctx, cx, cy, r*0.95, r*0.42, 5); break;
-    case 'sparkle':
-      starPath(ctx, cx, cy, r*0.95, r*0.42, 4); break;
-    case 'cross':
-      const t1=s*0.28;
-      ctx.rect(px+t1, py, s-2*t1, s); ctx.rect(px, py+t1, s, s-2*t1); break;
-    case 'plus':
-      const t2=s*0.32;
-      ctx.rect(px+t2, py, s-2*t2, s); ctx.rect(px, py+t2, s, s-2*t2); break;
-    case 'x':
-      ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.PI/4); ctx.restore();
-      const t3=s*0.28;
-      ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.PI/4);
-      ctx.rect(-s/2+t3,-s/2,s-2*t3,s); ctx.rect(-s/2,-s/2+t3,s,s-2*t3);
-      ctx.restore(); break;
-    case 'heart':
-      heartPath(ctx, cx, cy, r); break;
-    case 'danger':
-      ctx.moveTo(cx, py+s*0.05); ctx.lineTo(px+s*0.97, py+s*0.95); ctx.lineTo(px+s*0.03, py+s*0.95); break;
-    case 'blob':
-      ctx.arc(cx, cy, r*0.88, 0, Math.PI*2); break;
-    case 'shake':
-      ctx.save(); ctx.translate(cx,cy); ctx.rotate(0.28);
-      roundedRect(ctx, -s/2*0.9, -s/2*0.9, s*0.9, s*0.9, s*0.18);
-      ctx.restore(); break;
-    case 'ribbon':
-      ribbonPath(ctx, px, py, s); break;
-    case 'oriental':
-      ctx.arc(cx, cy, r*0.7, 0, Math.PI*2); break;
-    case 'special-circle':
-      ctx.arc(cx, cy, r*0.92, 0, Math.PI*2); break;
-    case 'special-diamond':
-      ctx.moveTo(cx, py); ctx.lineTo(px+s, cy); ctx.lineTo(cx, py+s); ctx.lineTo(px, cy); break;
-    default: // square
-      ctx.rect(px, py, s, s);
+  switch(shape){
+    case 'circle': ctx.arc(cx,cy,r,0,Math.PI*2);break;
+    case 'ellipse': ctx.ellipse(cx,cy,r,r*0.6,0,0,Math.PI*2);break;
+    case 'rounded': rrect(ctx,px+.5,py+.5,s-1,s-1,s*.28);break;
+    case 'diamond': ctx.moveTo(cx,py);ctx.lineTo(px+s,cy);ctx.lineTo(cx,py+s);ctx.lineTo(px,cy);break;
+    case 'star': starP(ctx,cx,cy,r*.95,r*.42,5);break;
+    case 'sparkle': starP(ctx,cx,cy,r*.95,r*.42,4);break;
+    case 'cross':{const t=s*.28;ctx.rect(px+t,py,s-2*t,s);ctx.rect(px,py+t,s,s-2*t);}break;
+    case 'plus':{const t=s*.32;ctx.rect(px+t,py,s-2*t,s);ctx.rect(px,py+t,s,s-2*t);}break;
+    case 'x': ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);{const t=s*.28;ctx.rect(-s/2+t,-s/2,s-2*t,s);ctx.rect(-s/2,-s/2+t,s,s-2*t);}ctx.restore();break;
+    case 'heart': heartP(ctx,cx,cy,r);break;
+    case 'danger': ctx.moveTo(cx,py+s*.05);ctx.lineTo(px+s*.97,py+s*.95);ctx.lineTo(px+s*.03,py+s*.95);break;
+    case 'blob': ctx.arc(cx,cy,r*.88,0,Math.PI*2);break;
+    case 'shake': ctx.save();ctx.translate(cx,cy);ctx.rotate(.28);rrect(ctx,-s/2*.9,-s/2*.9,s*.9,s*.9,s*.18);ctx.restore();break;
+    case 'ribbon': ribbonP(ctx,px,py,s);break;
+    case 'oriental': ctx.arc(cx,cy,r*.7,0,Math.PI*2);break;
+    default: ctx.rect(px,py,s,s);
   }
   ctx.fill();
 }
 
-// ─── Eye frame drawers ────────────────────────────────────────────────────────
-// Draws the outer 7x7 frame as a single shape (ring = outer minus inner hole)
-function drawMarker(ctx, shape, ox, oy, ms, color) {
-  ctx.fillStyle = color;
-  const outer = 7*ms, inner = 5*ms, off = ms;
+function drawMarker(ctx,shape,ox,oy,ms,color){
+  ctx.fillStyle=color;
+  const outer=7*ms,inner=5*ms,off=ms;
   ctx.beginPath();
-  switch(shape) {
-    case 'rounded':
-      roundedRect(ctx, ox, oy, outer, outer, ms*1.4);
-      roundedRect(ctx, ox+off, oy+off, inner, inner, ms*0.8, true); break;
-    case 'sdoz':
-      roundedRect(ctx, ox, oy, outer, outer, ms*3);
-      roundedRect(ctx, ox+off, oy+off, inner, inner, ms*2, true); break;
-    case 'circle':
-      ctx.arc(ox+outer/2, oy+outer/2, outer/2, 0, Math.PI*2);
-      ctx.arc(ox+outer/2, oy+outer/2, inner/2, 0, Math.PI*2, true); break;
-    case 'drop':
-      dropFramePath(ctx, ox, oy, outer, false);
-      squareCCW(ctx, ox+off, oy+off, inner); break;
-    case 'dropeye':
-      dropFramePath(ctx, ox, oy, outer, false);
-      squareCCW(ctx, ox+off, oy+off, inner); break;
-    case 'leaf':
-      leafFramePath(ctx, ox, oy, outer);
-      squareCCW(ctx, ox+off, oy+off, inner); break;
-    case 'flower':
-      flowerFramePath(ctx, ox, oy, outer);
-      squareCCW(ctx, ox+off, oy+off, inner); break;
-    case 'flurry':
-      flurryFramePath(ctx, ox, oy, outer);
-      squareCCW(ctx, ox+off, oy+off, inner); break;
-    case 'squarecircle':
-      squareCW(ctx, ox, oy, outer);
-      ctx.arc(ox+outer/2, oy+outer/2, inner/2, 0, Math.PI*2, true); break;
-    default: // square
-      squareCW(ctx, ox, oy, outer);
-      squareCCW(ctx, ox+off, oy+off, inner);
+  switch(shape){
+    case 'rounded': rrect(ctx,ox,oy,outer,outer,ms*1.4);rrect(ctx,ox+off,oy+off,inner,inner,ms*.8,true);break;
+    case 'sdoz': rrect(ctx,ox,oy,outer,outer,ms*3);rrect(ctx,ox+off,oy+off,inner,inner,ms*2,true);break;
+    case 'circle': ctx.arc(ox+outer/2,oy+outer/2,outer/2,0,Math.PI*2);ctx.arc(ox+outer/2,oy+outer/2,inner/2,0,Math.PI*2,true);break;
+    case 'drop': dropFP(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);break;
+    case 'dropeye': dropFP(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);break;
+    case 'leaf': leafFP(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);break;
+    case 'flower': flowerFP(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);break;
+    case 'flurry': flurryFP(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);break;
+    case 'squarecircle': sqCW(ctx,ox,oy,outer);ctx.arc(ox+outer/2,oy+outer/2,inner/2,0,Math.PI*2,true);break;
+    default: sqCW(ctx,ox,oy,outer);sqCCW(ctx,ox+off,oy+off,inner);
   }
   ctx.fill('evenodd');
 }
 
-// ─── Eye ball drawers ─────────────────────────────────────────────────────────
-// Draws the inner 3x3 solid shape
-function drawMarkerIn(ctx, shape, ox, oy, ms, color) {
-  ctx.fillStyle = color;
-  const sz = 3*ms, cx = ox+sz/2, cy = oy+sz/2, r = sz/2*0.88;
+function drawMarkerIn(ctx,shape,ox,oy,ms,color){
+  ctx.fillStyle=color;
+  const sz=3*ms,cx=ox+sz/2,cy=oy+sz/2,r=sz/2*.88;
   ctx.beginPath();
-  switch(shape) {
-    case 'circle':
-      ctx.arc(cx, cy, r, 0, Math.PI*2); break;
-    case 'rounded':
-      roundedRect(ctx, ox, oy, sz, sz, ms*0.6); break;
-    case 'sdoz':
-      roundedRect(ctx, ox, oy, sz, sz, ms*1.4); break;
-    case 'diamond':
-      ctx.moveTo(cx, oy); ctx.lineTo(ox+sz, cy); ctx.lineTo(cx, oy+sz); ctx.lineTo(ox, cy); break;
-    case 'star':
-      starPath(ctx, cx, cy, r, r*0.45, 5); break;
-    case 'cross':
-      const tc=sz*0.28; ctx.rect(ox+tc,oy,sz-2*tc,sz); ctx.rect(ox,oy+tc,sz,sz-2*tc); break;
-    case 'plus':
-      const tp=sz*0.32; ctx.rect(ox+tp,oy,sz-2*tp,sz); ctx.rect(ox,oy+tp,sz,sz-2*tp); break;
-    case 'x':
-      ctx.save(); ctx.translate(cx,cy); const tx=sz*0.28;
-      ctx.rotate(Math.PI/4); ctx.rect(-sz/2+tx,-sz/2,sz-2*tx,sz); ctx.rect(-sz/2,-sz/2+tx,sz,sz-2*tx);
-      ctx.restore(); break;
-    case 'heart':
-      heartPath(ctx, cx, cy, r); break;
-    case 'danger':
-      ctx.moveTo(cx, oy+sz*0.05); ctx.lineTo(ox+sz*0.97, oy+sz*0.95); ctx.lineTo(ox+sz*0.03, oy+sz*0.95); break;
-    case 'sun':
-      sunPath(ctx, cx, cy, r); break;
-    case 'drop':
-      dropPath(ctx, cx, cy, r); break;
-    case 'blob':
-      ctx.arc(cx, cy, r*0.88, 0, Math.PI*2); break;
-    default: // square
-      ctx.rect(ox, oy, sz, sz);
+  switch(shape){
+    case 'circle': ctx.arc(cx,cy,r,0,Math.PI*2);break;
+    case 'rounded': rrect(ctx,ox,oy,sz,sz,ms*.6);break;
+    case 'sdoz': rrect(ctx,ox,oy,sz,sz,ms*1.4);break;
+    case 'diamond': ctx.moveTo(cx,oy);ctx.lineTo(ox+sz,cy);ctx.lineTo(cx,oy+sz);ctx.lineTo(ox,cy);break;
+    case 'star': starP(ctx,cx,cy,r,r*.45,5);break;
+    case 'cross':{const t=sz*.28;ctx.rect(ox+t,oy,sz-2*t,sz);ctx.rect(ox,oy+t,sz,sz-2*t);}break;
+    case 'plus':{const t=sz*.32;ctx.rect(ox+t,oy,sz-2*t,sz);ctx.rect(ox,oy+t,sz,sz-2*t);}break;
+    case 'x': ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);{const t=sz*.28;ctx.rect(-sz/2+t,-sz/2,sz-2*t,sz);ctx.rect(-sz/2,-sz/2+t,sz,sz-2*t);}ctx.restore();break;
+    case 'heart': heartP(ctx,cx,cy,r);break;
+    case 'danger': ctx.moveTo(cx,oy+sz*.05);ctx.lineTo(ox+sz*.97,oy+sz*.95);ctx.lineTo(ox+sz*.03,oy+sz*.95);break;
+    case 'sun': sunP(ctx,cx,cy,r);break;
+    case 'drop': ctx.arc(cx,cy+r*.2,r*.75,0,Math.PI*2);break;
+    case 'blob': ctx.arc(cx,cy,r*.88,0,Math.PI*2);break;
+    default: ctx.rect(ox,oy,sz,sz);
   }
   ctx.fill();
 }
 
-// ─── Path helpers ─────────────────────────────────────────────────────────────
-function roundedRect(ctx, x, y, w, h, r, ccw=false) {
-  r = Math.min(r, w/2, h/2);
-  if (ccw) {
-    ctx.moveTo(x+r, y);
-    ctx.quadraticCurveTo(x,y,x,y+r); ctx.lineTo(x,y+h-r);
-    ctx.quadraticCurveTo(x,y+h,x+r,y+h); ctx.lineTo(x+w-r,y+h);
-    ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-r); ctx.lineTo(x+w,y+r);
-    ctx.quadraticCurveTo(x+w,y,x+w-r,y); ctx.lineTo(x+r,y);
-  } else {
-    ctx.moveTo(x+r, y);
-    ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
-  }
-}
-function squareCW(ctx, x, y, s) {
-  ctx.moveTo(x,y); ctx.lineTo(x+s,y); ctx.lineTo(x+s,y+s); ctx.lineTo(x,y+s); ctx.closePath();
-}
-function squareCCW(ctx, x, y, s) {
-  ctx.moveTo(x,y); ctx.lineTo(x,y+s); ctx.lineTo(x+s,y+s); ctx.lineTo(x+s,y); ctx.closePath();
-}
-function starPath(ctx, cx, cy, or, ir, pts) {
-  for (let i=0; i<pts*2; i++) {
-    const a = (i*Math.PI/pts) - Math.PI/2;
-    const r = i%2===0 ? or : ir;
-    i===0 ? ctx.moveTo(cx+r*Math.cos(a), cy+r*Math.sin(a))
-           : ctx.lineTo(cx+r*Math.cos(a), cy+r*Math.sin(a));
-  }
-  ctx.closePath();
-}
-function heartPath(ctx, cx, cy, r) {
-  const s = r * 0.9;
-  ctx.moveTo(cx, cy+s*0.6);
-  ctx.bezierCurveTo(cx-s*1.3, cy-s*0.3, cx-s*1.3, cy-s*1.1, cx, cy-s*0.3);
-  ctx.bezierCurveTo(cx+s*1.3, cy-s*1.1, cx+s*1.3, cy-s*0.3, cx, cy+s*0.6);
-  ctx.closePath();
-}
-function dropPath(ctx, cx, cy, r) {
-  ctx.arc(cx, cy+r*0.2, r*0.75, 0, Math.PI*2);
-}
-function sunPath(ctx, cx, cy, r) {
-  ctx.arc(cx, cy, r*0.55, 0, Math.PI*2);
-}
-function dropFramePath(ctx, ox, oy, sz, ccw) {
-  const cx=ox+sz/2, cy=oy+sz/2;
-  ctx.moveTo(cx, oy);
-  ctx.bezierCurveTo(ox+sz,oy, ox+sz,oy+sz*0.6, cx,oy+sz*0.95);
-  ctx.bezierCurveTo(ox,oy+sz*0.6, ox,oy, cx,oy);
-  ctx.closePath();
-}
-function leafFramePath(ctx, ox, oy, sz) {
-  ctx.moveTo(ox, oy);
-  ctx.quadraticCurveTo(ox+sz, oy, ox+sz, oy+sz);
-  ctx.quadraticCurveTo(ox, oy+sz, ox, oy);
-  ctx.closePath();
-}
-function flowerFramePath(ctx, ox, oy, sz) {
-  const cx=ox+sz/2, cy=oy+sz/2, r=sz/2;
-  for (let i=0; i<8; i++) {
-    const a=i*Math.PI/4, bx=cx+r*0.6*Math.cos(a), by=cy+r*0.6*Math.sin(a);
-    ctx.moveTo(bx,by); ctx.arc(bx,by,r*0.45,0,Math.PI*2);
-  }
-}
-function flurryFramePath(ctx, ox, oy, sz) {
-  const cx=ox+sz/2, cy=oy+sz/2, r=sz/2;
-  starPath(ctx, cx, cy, r*0.98, r*0.65, 6);
-}
-function ribbonPath(ctx, px, py, s) {
-  ctx.moveTo(px, py); ctx.lineTo(px+s, py);
-  ctx.lineTo(px+s, py+s*0.65); ctx.lineTo(px+s/2, py+s);
-  ctx.lineTo(px, py+s*0.65); ctx.closePath();
-}
+// Path helpers
+function rrect(ctx,x,y,w,h,r,ccw=false){r=Math.min(r,w/2,h/2);if(ccw){ctx.moveTo(x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.lineTo(x,y+h-r);ctx.quadraticCurveTo(x,y+h,x+r,y+h);ctx.lineTo(x+w-r,y+h);ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-r);ctx.lineTo(x+w,y+r);ctx.quadraticCurveTo(x+w,y,x+w-r,y);}else{ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);}}
+function sqCW(ctx,x,y,s){ctx.moveTo(x,y);ctx.lineTo(x+s,y);ctx.lineTo(x+s,y+s);ctx.lineTo(x,y+s);ctx.closePath();}
+function sqCCW(ctx,x,y,s){ctx.moveTo(x,y);ctx.lineTo(x,y+s);ctx.lineTo(x+s,y+s);ctx.lineTo(x+s,y);ctx.closePath();}
+function starP(ctx,cx,cy,or,ir,pts){for(let i=0;i<pts*2;i++){const a=(i*Math.PI/pts)-Math.PI/2,r=i%2===0?or:ir;i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();}
+function heartP(ctx,cx,cy,r){const s=r*.9;ctx.moveTo(cx,cy+s*.6);ctx.bezierCurveTo(cx-s*1.3,cy-s*.3,cx-s*1.3,cy-s*1.1,cx,cy-s*.3);ctx.bezierCurveTo(cx+s*1.3,cy-s*1.1,cx+s*1.3,cy-s*.3,cx,cy+s*.6);ctx.closePath();}
+function sunP(ctx,cx,cy,r){ctx.arc(cx,cy,r*.55,0,Math.PI*2);}
+function dropFP(ctx,ox,oy,sz){const cx=ox+sz/2;ctx.moveTo(cx,oy);ctx.bezierCurveTo(ox+sz,oy,ox+sz,oy+sz*.6,cx,oy+sz*.95);ctx.bezierCurveTo(ox,oy+sz*.6,ox,oy,cx,oy);ctx.closePath();}
+function leafFP(ctx,ox,oy,sz){ctx.moveTo(ox,oy);ctx.quadraticCurveTo(ox+sz,oy,ox+sz,oy+sz);ctx.quadraticCurveTo(ox,oy+sz,ox,oy);ctx.closePath();}
+function flowerFP(ctx,ox,oy,sz){const cx=ox+sz/2,cy=oy+sz/2,r=sz/2;for(let i=0;i<8;i++){const a=i*Math.PI/4,bx=cx+r*.6*Math.cos(a),by=cy+r*.6*Math.sin(a);ctx.moveTo(bx,by);ctx.arc(bx,by,r*.45,0,Math.PI*2);}}
+function flurryFP(ctx,ox,oy,sz){const cx=ox+sz/2,cy=oy+sz/2,r=sz/2;starP(ctx,cx,cy,r*.98,r*.65,6);}
+function ribbonP(ctx,px,py,s){ctx.moveTo(px,py);ctx.lineTo(px+s,py);ctx.lineTo(px+s,py+s*.65);ctx.lineTo(px+s/2,py+s);ctx.lineTo(px,py+s*.65);ctx.closePath();}
 
-// ─── Main render ──────────────────────────────────────────────────────────────
+// ── Standard render ───────────────────────────────────────────────────────────
 function renderToCanvas(scale, callback) {
-  const text = window._qrText;
-  if (!text) return;
-
   let matData;
-  try { matData = getMatrix(text); }
-  catch(e) {
-    document.getElementById('qr-error').textContent = 'Text too long to encode.';
-    document.getElementById('qr-error').style.display = 'block';
-    return;
+  try { matData = getMatrix(window._qrText); } catch(e) { return; }
+  const {matrix,count} = matData;
+  const qrSize=QR_SIZE*scale, padding=PADDING*scale, total=qrSize+padding*2, ms=qrSize/count;
+  const canvas=document.createElement('canvas'); canvas.width=total; canvas.height=total;
+  const ctx=canvas.getContext('2d');
+  const darkColor=getColor('color-hex','color-picker');
+  const isTransparent=document.getElementById('transparent-bg').checked;
+  const bgColor=isTransparent?'rgba(0,0,0,0)':getColor('bg-hex','bg-picker');
+  if(!isTransparent){ctx.fillStyle=bgColor;ctx.fillRect(0,0,total,total);}
+
+  for(let r=0;r<count;r++) for(let c=0;c<count;c++){
+    if(isFinderZone(r,c,count)||!matrix[r][c]) continue;
+    drawModuleShape(ctx,selPattern,padding+c*ms,padding+r*ms,ms,darkColor);
   }
+  [{r:0,c:0},{r:0,c:count-7},{r:count-7,c:0}].forEach(({r,c})=>drawMarker(ctx,selMarker,padding+c*ms,padding+r*ms,ms,darkColor));
+  [{r:2,c:2},{r:2,c:count-5},{r:count-5,c:2}].forEach(({r,c})=>drawMarkerIn(ctx,selMarkerIn,padding+c*ms,padding+r*ms,ms,darkColor));
 
-  const { matrix, count } = matData;
-  const qrSize  = QR_SIZE * scale;
-  const padding = PADDING * scale;
-  const total   = qrSize + padding * 2;
-  const ms      = qrSize / count; // module size in px
-
-  const canvas = document.createElement('canvas');
-  canvas.width = total; canvas.height = total;
-  const ctx = canvas.getContext('2d');
-
-  const darkColor  = getColor('color-hex', 'color-picker');
-  const isTransparent = document.getElementById('transparent-bg').checked;
-  const bgColor    = isTransparent ? 'rgba(0,0,0,0)' : getColor('bg-hex', 'bg-picker');
-
-  // Background
-  if (!isTransparent) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, total, total); }
-
-  // ── Draw body modules (skip finder zones) ──
-  for (let r = 0; r < count; r++) {
-    for (let c = 0; c < count; c++) {
-      if (isFinderZone(r, c, count)) continue;
-      if (!matrix[r][c]) continue;
-      const px = padding + c * ms;
-      const py = padding + r * ms;
-      drawModuleShape(ctx, selPattern, px, py, ms, darkColor);
-    }
-  }
-
-  // ── Draw eye frames (3 corners) ──
-  // Finder pattern top-left origin [row, col] for each of 3 finders
-  const finderOrigins = [
-    [0, 0],
-    [0, count - 7],
-    [count - 7, 0]
-  ];
-  finderOrigins.forEach(([fr, fc]) => {
-    const ox = padding + fc * ms;
-    const oy = padding + fr * ms;
-    drawMarker(ctx, selMarker, ox, oy, ms, darkColor);
-  });
-
-  // ── Draw eye balls (3x3 inner solid, offset 2 modules in from finder origin) ──
-  const ballOrigins = [
-    [2, 2],
-    [2, count - 5],
-    [count - 5, 2]
-  ];
-  ballOrigins.forEach(([fr, fc]) => {
-    const ox = padding + fc * ms;
-    const oy = padding + fr * ms;
-    drawMarkerIn(ctx, selMarkerIn, ox, oy, ms, darkColor);
-  });
-
-  // ── Logo overlay ──
-  if (logoDataURL) {
-    const pct = parseInt(document.getElementById('logo-size').value) / 100;
-    const logoSize = Math.round(qrSize * pct);
-    const lx = padding + (qrSize - logoSize) / 2;
-    const ly = padding + (qrSize - logoSize) / 2;
-    const img = new Image();
-    img.onload = () => {
-      if (!isTransparent) {
-        const pad = 6 * scale;
-        ctx.fillStyle = bgColor;
-        ctx.beginPath();
-        roundedRect(ctx, lx-pad, ly-pad, logoSize+pad*2, logoSize+pad*2, 6*scale);
-        ctx.fill();
-      }
-      ctx.drawImage(img, lx, ly, logoSize, logoSize);
-      callback(canvas);
-    };
-    img.src = logoDataURL;
-  } else {
-    callback(canvas);
-  }
+  if(logoDataURL){
+    const pct=parseInt(document.getElementById('logo-size').value)/100, logoSize=Math.round(qrSize*pct);
+    const lx=padding+(qrSize-logoSize)/2, ly=padding+(qrSize-logoSize)/2;
+    const img=new Image(); img.onload=()=>{
+      if(!isTransparent){const pad=6*scale;ctx.fillStyle=bgColor;ctx.beginPath();rrect(ctx,lx-pad,ly-pad,logoSize+pad*2,logoSize+pad*2,6*scale);ctx.fill();}
+      ctx.drawImage(img,lx,ly,logoSize,logoSize);callback(canvas);
+    }; img.src=logoDataURL;
+  } else callback(canvas);
 }
 
-// ─── Generate & download ──────────────────────────────────────────────────────
 function generate() {
-  const val = document.getElementById('qr-input').value.trim();
-  const err = document.getElementById('qr-error');
-  const output = document.getElementById('output');
-  const displayCanvas = document.getElementById('qr-canvas');
-
-  err.style.display = 'none';
-  output.classList.remove('visible');
-  if (!val) { err.textContent = 'Please enter a URL or text first.'; err.style.display = 'block'; return; }
-
-  window._qrText = val;
-  renderToCanvas(1, (canvas) => {
-    displayCanvas.width = canvas.width;
-    displayCanvas.height = canvas.height;
-    const ctx = displayCanvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(canvas, 0, 0);
+  const val=document.getElementById('qr-input').value.trim();
+  const err=document.getElementById('qr-error');
+  const output=document.getElementById('output');
+  const displayCanvas=document.getElementById('qr-canvas');
+  err.style.display='none'; output.classList.remove('visible');
+  if(!val){err.textContent='Please enter a URL or text first.';err.style.display='block';return;}
+  window._qrText=val;
+  renderToCanvas(1,canvas=>{
+    displayCanvas.width=canvas.width; displayCanvas.height=canvas.height;
+    const ctx=displayCanvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(canvas,0,0);
     output.classList.add('visible');
   });
 }
 
 function downloadQR(scale) {
-  if (!window._qrText) return;
-  renderToCanvas(scale, (canvas) => {
-    const a = document.createElement('a');
-    a.download = scale > 1 ? 'qrcode-large.png' : 'qrcode.png';
-    a.href = canvas.toDataURL('image/png');
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  if(!window._qrText) return;
+  renderToCanvas(scale,canvas=>{
+    const a=document.createElement('a'); a.download=scale>1?'qrcode-large.png':'qrcode.png';
+    a.href=canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
   });
+}
+
+// ── Dithered QR ───────────────────────────────────────────────────────────────
+function hexToRgb(hex) {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return {r,g,b};
+}
+
+function generateDither() {
+  const val = document.getElementById('dither-input').value.trim();
+  const err = document.getElementById('dither-error');
+  const output = document.getElementById('dither-output');
+  err.style.display='none'; output.classList.remove('visible');
+
+  if(!val){err.textContent='Please enter a URL or text first.';err.style.display='block';return;}
+  if(!ditherImgDataURL){err.textContent='Please upload a dither image.';err.style.display='block';return;}
+
+  window._ditherText = val;
+
+  const bmin = parseInt(document.getElementById('dither-bmin').value)/100;
+  const bmax = parseInt(document.getElementById('dither-bmax').value)/100;
+  const modScale = parseInt(document.getElementById('dither-scale').value);
+  const invert = document.getElementById('dither-invert').checked;
+  const diffuseFixed = document.getElementById('dither-diffuse-fixed').checked;
+
+  let matData;
+  try { matData = getFunctionMask(val); } catch(e) { err.textContent='Could not encode text.'; err.style.display='block'; return; }
+  const {fixed, matrix, count} = matData;
+
+  const img = new Image();
+  img.onload = () => {
+    // Draw image to offscreen canvas at QR grid size to sample pixels
+    const offscreen = document.createElement('canvas');
+    offscreen.width = count; offscreen.height = count;
+    const octx = offscreen.getContext('2d');
+    octx.drawImage(img, 0, 0, count, count);
+    const imgData = octx.getImageData(0, 0, count, count);
+    const pixels = imgData.data;
+
+    // Build grayscale sample array
+    const gray = [];
+    for(let r=0;r<count;r++){
+      gray[r]=[];
+      for(let c=0;c<count;c++){
+        const idx=(r*count+c)*4;
+        const lum=(pixels[idx]*0.299+pixels[idx+1]*0.587+pixels[idx+2]*0.114)/255;
+        gray[r][c]=invert?(1-lum):lum;
+      }
+    }
+
+    // Floyd-Steinberg dither
+    const err2d = Array.from({length:count},()=>Array(count).fill(0));
+    const result = Array.from({length:count},(_,r)=>Array.from({length:count},(_,c)=>matrix[r][c]===1));
+
+    for(let r=0;r<count;r++){
+      for(let c=0;c<count;c++){
+        let val2 = gray[r][c];
+        val2 = Math.max(bmin, Math.min(bmax, val2));
+        val2 += err2d[r][c];
+
+        let chosen, pixErr;
+        if(fixed[r][c]){
+          // Fixed module — keep as-is in result, but propagate error if option enabled
+          const actual = matrix[r][c]===1 ? 0.0 : 1.0; // dark=0, light=1
+          pixErr = diffuseFixed ? (val2 - actual) : 0;
+        } else {
+          // Flexible — choose to match image brightness
+          if(val2 < 0.5){ chosen=true; pixErr=val2-0.0; }
+          else { chosen=false; pixErr=val2-1.0; }
+          result[r][c]=chosen;
+        }
+
+        // Distribute error (Floyd-Steinberg)
+        if(c+1<count)       err2d[r][c+1]   += pixErr*7/16;
+        if(r+1<count){
+          if(c-1>=0)        err2d[r+1][c-1] += pixErr*3/16;
+                            err2d[r+1][c]   += pixErr*5/16;
+          if(c+1<count)     err2d[r+1][c+1] += pixErr*1/16;
+        }
+      }
+    }
+
+    // Render to canvas
+    const qPad = 4; // quiet zone modules
+    const total = (count + qPad*2)*modScale;
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width=total; outCanvas.height=total;
+    const rctx = outCanvas.getContext('2d');
+    rctx.fillStyle = invert ? '#000000' : '#ffffff';
+    rctx.fillRect(0,0,total,total);
+
+    for(let r=0;r<count;r++){
+      for(let c=0;c<count;c++){
+        rctx.fillStyle = result[r][c]
+          ? (invert?'#ffffff':'#000000')
+          : (invert?'#000000':'#ffffff');
+        const px=(qPad+c)*modScale, py=(qPad+r)*modScale;
+        rctx.fillRect(px,py,modScale,modScale);
+      }
+    }
+
+    // Store and display
+    window._ditherCanvas = outCanvas;
+    const displayCanvas = document.getElementById('dither-canvas');
+    // Scale display to max ~340px wide
+    const displayScale = Math.min(1, 340/total);
+    displayCanvas.width = Math.round(total*displayScale);
+    displayCanvas.height = Math.round(total*displayScale);
+    const dctx = displayCanvas.getContext('2d');
+    dctx.imageSmoothingEnabled=false;
+    dctx.drawImage(outCanvas,0,0,displayCanvas.width,displayCanvas.height);
+    output.classList.add('visible');
+  };
+  img.src=ditherImgDataURL;
+}
+
+function downloadDither(scale) {
+  if(!window._ditherCanvas) return;
+  const src = window._ditherCanvas;
+  if(scale===1){
+    const a=document.createElement('a'); a.download='qrcode-dithered.png';
+    a.href=src.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    return;
+  }
+  // Upscale for large version
+  const out=document.createElement('canvas'); out.width=src.width*scale; out.height=src.height*scale;
+  const ctx=out.getContext('2d'); ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(src,0,0,out.width,out.height);
+  const a=document.createElement('a'); a.download='qrcode-dithered-large.png';
+  a.href=out.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 </script>
 </body>
