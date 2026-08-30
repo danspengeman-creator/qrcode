@@ -67,7 +67,7 @@
   .btn-generate:active { transform: scale(0.99); }
   .output-section { display: none; flex-direction: column; align-items: center; gap: 1rem; margin-top: 0.5rem; }
   .output-section.visible { display: flex; }
-  .qr-canvas-display { border-radius: 10px; border: 1px solid var(--border); display: block; background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%); background-size: 12px 12px; background-position: 0 0,0 6px,6px -6px,-6px 0; background-color: #eee; }
+  .qr-canvas-display { border-radius: 10px; border: 1px solid var(--border); display: block; background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%); background-size: 12px 12px; background-position: 0 0,0 6px,6px -6px,-6px 0; background-color: #eee; max-width: 100%; }
   .download-row { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
   .btn-download { padding: 0.65rem 1.5rem; font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
   .btn-download:hover { background: var(--bg); border-color: var(--accent); color: var(--accent-dark); }
@@ -80,18 +80,16 @@
   .slider-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
   .slider-row label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; min-width: 120px; }
   .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-  .slider-row span { font-size: 0.8rem; color: var(--muted); min-width: 40px; text-align: right; }
+  .slider-row span { font-size: 0.8rem; color: var(--muted); min-width: 44px; text-align: right; }
   .dither-img-preview { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: none; margin-top: 0.5rem; }
   .dither-note { font-size: 0.74rem; color: var(--muted); line-height: 1.6; padding: 0.75rem; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
   .dither-note strong { color: var(--text); }
-  .spinner { display: none; font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem; }
+  .spinner { display: none; font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem; letter-spacing: 0.05em; }
   .spinner.visible { display: block; }
-
   footer { margin-top: 3rem; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
 </style>
 </head>
 <body>
-
 <header>
   <h1>QR Generator</h1>
   <p>Make a code, share it instantly</p>
@@ -180,39 +178,56 @@
       <img id="dither-img-preview" class="dither-img-preview" alt="Preview" />
     </div>
     <div class="field">
-      <label>Settings</label>
+      <label>Image Adjustments</label>
       <div class="slider-row">
-        <label>Subdivision</label>
-        <input type="range" id="dither-subdiv" min="4" max="15" value="9" step="1" />
-        <span id="dither-subdiv-val">9 px/mod</span>
+        <label>Contrast</label>
+        <input type="range" id="dither-contrast" min="10" max="300" value="100" step="5" />
+        <span id="dither-contrast-val">1.0×</span>
+      </div>
+      <div class="slider-row">
+        <label>Brightness</label>
+        <input type="range" id="dither-brightness" min="-50" max="50" value="0" step="1" />
+        <span id="dither-brightness-val">0</span>
       </div>
       <div class="slider-row">
         <label>Min Brightness</label>
-        <input type="range" id="dither-bmin" min="0" max="49" value="15" step="1" />
-        <span id="dither-bmin-val">15%</span>
+        <input type="range" id="dither-bmin" min="0" max="30" value="5" step="1" />
+        <span id="dither-bmin-val">0.05</span>
       </div>
       <div class="slider-row">
         <label>Max Brightness</label>
-        <input type="range" id="dither-bmax" min="51" max="100" value="85" step="1" />
-        <span id="dither-bmax-val">85%</span>
+        <input type="range" id="dither-bmax" min="70" max="100" value="95" step="1" />
+        <span id="dither-bmax-val">0.95</span>
       </div>
-      <label class="checkbox-row" style="margin-top:0.75rem;">
+    </div>
+    <div class="field">
+      <label>QR Settings</label>
+      <div class="slider-row">
+        <label>Subdivision</label>
+        <input type="range" id="dither-scale" min="3" max="13" value="9" step="2" />
+        <span id="dither-scale-val">9</span>
+      </div>
+      <label class="checkbox-row" style="margin-top:0.6rem;">
         <input type="checkbox" id="dither-invert" />
         <span>Dark background (invert)</span>
       </label>
       <label class="checkbox-row" style="margin-top:0.4rem;">
-        <input type="checkbox" id="dither-diffuse-fixed" checked />
-        <span>Diffuse error through fixed modules</span>
+        <input type="checkbox" id="dither-diffuse-data" checked />
+        <span>Diffuse error from data pixels</span>
+      </label>
+      <label class="checkbox-row" style="margin-top:0.4rem;">
+        <input type="checkbox" id="dither-diffuse-free" checked />
+        <span>Diffuse free pixels (Floyd-Steinberg)</span>
       </label>
     </div>
     <div class="dither-note">
-      <strong>How it works:</strong> Each QR module is subdivided into an NxN block of pixels. Only the center pixel of each block is locked to the QR data value — all surrounding pixels are free to dither the image at full resolution. Higher subdivision = more image detail but larger file. Fixed modules (finder eyes, timing, format) are never altered.
+      <strong>How it works:</strong> The QR is generated at Level H error correction. Your image is resampled to the QR pixel grid. Fixed modules (finder eyes, timing, format info) are kept as-is. Data modules are locked to their QR value but their dithering error is spread to neighbors. All remaining pixels freely dither the image using Floyd-Steinberg error diffusion.
     </div>
     <p class="error" id="dither-error"></p>
-    <p class="spinner" id="dither-spinner">Rendering dithered QR — this may take a moment...</p>
+    <p class="spinner" id="dither-spinner">Rendering — please wait...</p>
     <button class="btn-generate" onclick="generateDither()">Generate Dithered QR</button>
     <div class="output-section" id="dither-output">
-      <canvas id="dither-canvas" class="qr-canvas-display" style="max-width:100%;image-rendering:pixelated;"></canvas>
+      <canvas id="dither-canvas" class="qr-canvas-display" style="image-rendering:pixelated;"></canvas>
       <div class="download-row">
         <button class="btn-download" onclick="downloadDither(1)">Download PNG</button>
         <button class="btn-download-large" onclick="downloadDither(3)">Download Large PNG</button>
@@ -222,16 +237,13 @@
   </div>
 
 </div>
-
 <footer>Spengeman Family Personal Tool</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const MAP_COLOR = '#8EA9AD';
-const PADDING = 28;
-const QR_SIZE = 280;
-let logoDataURL = null;
-let ditherImgEl = null;
+const PADDING = 28, QR_SIZE = 280;
+let logoDataURL = null, ditherImgEl = null;
 let selPattern = 'default', selMarker = 'default', selMarkerIn = 'default';
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
@@ -275,8 +287,8 @@ const PATTERNS   = [{id:'default',l:'Default',i:iSq()},{id:'circle',l:'Circle',i
 const MARKERS    = [{id:'default',l:'Default',i:iFSq()},{id:'rounded',l:'Rounded',i:iFRo()},{id:'sdoz',l:'Pill',i:iFSd()},{id:'circle',l:'Circle',i:iFCi()},{id:'drop',l:'Drop',i:iFDr()},{id:'dropeye',l:'Drop Eye',i:iFDE()},{id:'leaf',l:'Leaf',i:iFLe()},{id:'flower',l:'Flower',i:iFFl()},{id:'flurry',l:'Flurry',i:iFFr()},{id:'squarecircle',l:'Sq+Circle',i:iFSqC()}];
 const MARKERS_IN = [{id:'default',l:'Default',i:iSq()},{id:'circle',l:'Circle',i:iCi()},{id:'rounded',l:'Rounded',i:iRo(5)},{id:'sdoz',l:'Pill',i:iRo(12)},{id:'diamond',l:'Diamond',i:iDi()},{id:'star',l:'Star',i:iSt()},{id:'cross',l:'Cross',i:iCr()},{id:'plus',l:'Plus',i:iPl()},{id:'x',l:'X',i:iX()},{id:'heart',l:'Heart',i:iHe()},{id:'danger',l:'Triangle',i:iDa()},{id:'sun',l:'Sun',i:iBSu()},{id:'drop',l:'Drop',i:iFDr()},{id:'blob',l:'Blob',i:iBl()}];
 
-function buildGrid(cid, shapes, sel, onSel) {
-  const grid = document.getElementById(cid);
+function buildGrid(cid,shapes,sel,onSel){
+  const grid=document.getElementById(cid);
   shapes.forEach(s=>{
     const el=document.createElement('div');
     el.className='shape-opt'+(s.id===sel?' selected':'');
@@ -286,9 +298,9 @@ function buildGrid(cid, shapes, sel, onSel) {
     grid.appendChild(el);
   });
 }
-buildGrid('pattern-grid',   PATTERNS,   selPattern,   id=>{selPattern=id;});
-buildGrid('marker-grid',    MARKERS,    selMarker,    id=>{selMarker=id;});
-buildGrid('marker-in-grid', MARKERS_IN, selMarkerIn,  id=>{selMarkerIn=id;});
+buildGrid('pattern-grid',PATTERNS,selPattern,id=>{selPattern=id;});
+buildGrid('marker-grid',MARKERS,selMarker,id=>{selMarker=id;});
+buildGrid('marker-in-grid',MARKERS_IN,selMarkerIn,id=>{selMarkerIn=id;});
 
 // ── Color controls ────────────────────────────────────────────────────────────
 function isValidHex(h){return /^#[0-9A-Fa-f]{6}$/.test(h);}
@@ -309,64 +321,44 @@ document.getElementById('qr-input').addEventListener('keydown',e=>{if(e.key==='E
 document.getElementById('dither-img-input').addEventListener('change',function(){
   const file=this.files[0];if(!file)return;
   document.getElementById('dither-img-name').textContent=file.name;
-  const img=new Image();
   const reader=new FileReader();
-  reader.onload=e=>{img.src=e.target.result;img.onload=()=>{ditherImgEl=img;const prev=document.getElementById('dither-img-preview');prev.src=e.target.result;prev.style.display='block';};};
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{ditherImgEl=img;const prev=document.getElementById('dither-img-preview');prev.src=e.target.result;prev.style.display='block';};
+    img.src=e.target.result;
+  };
   reader.readAsDataURL(file);
-});
-[['dither-subdiv','px/mod'],['dither-bmin','%'],['dither-bmax','%']].forEach(([id,unit])=>{
-  document.getElementById(id).addEventListener('input',function(){document.getElementById(id+'-val').textContent=this.value+(id==='dither-subdiv'?' px/mod':'%');});
 });
 document.getElementById('dither-input').addEventListener('keydown',e=>{if(e.key==='Enter')generateDither();});
 
+// Slider labels
+const sliderLabels = {
+  'dither-contrast': v => (parseInt(v)/100).toFixed(1)+'×',
+  'dither-brightness': v => (parseInt(v)>=0?'+':'')+v,
+  'dither-bmin': v => (parseInt(v)/100).toFixed(2),
+  'dither-bmax': v => (parseInt(v)/100).toFixed(2),
+  'dither-scale': v => v,
+};
+Object.keys(sliderLabels).forEach(id=>{
+  document.getElementById(id).addEventListener('input',function(){
+    document.getElementById(id+'-val').textContent=sliderLabels[id](this.value);
+  });
+});
+
 function getColor(hid,pid){const h=document.getElementById(hid).value;return isValidHex(h)?h:document.getElementById(pid).value;}
 
-// ── QR matrix (standard) ──────────────────────────────────────────────────────
+// ── Standard QR matrix ────────────────────────────────────────────────────────
 function getMatrix(text){
   const qr=qrcode(0,'H');qr.addData(text);qr.make();
   const n=qr.getModuleCount();
-  const matrix=[];
-  for(let r=0;r<n;r++){matrix[r]=[];for(let c=0;c<n;c++)matrix[r][c]=qr.isDark(r,c)?1:0;}
+  const matrix=[];for(let r=0;r<n;r++){matrix[r]=[];for(let c=0;c<n;c++)matrix[r][c]=qr.isDark(r,c)?1:0;}
   return{matrix,count:n};
-}
-
-// ── Function mask (geometric, for dither) ─────────────────────────────────────
-function buildFunctionMask(text){
-  const qr=qrcode(0,'H');qr.addData(text);qr.make();
-  const n=qr.getModuleCount();
-  const v=(n-17)/4;
-  const fixed=Array.from({length:n},()=>Array(n).fill(false));
-  const mark=(r1,c1,r2,c2)=>{for(let r=Math.max(0,r1);r<=Math.min(n-1,r2);r++)for(let c=Math.max(0,c1);c<=Math.min(n-1,c2);c++)fixed[r][c]=true;};
-  // Finders + separators + format
-  mark(0,0,8,8);mark(0,n-8,8,n-1);mark(n-8,0,n-1,8);
-  // Timing
-  for(let i=8;i<n-8;i++){fixed[6][i]=true;fixed[i][6]=true;}
-  // Format info
-  for(let i=0;i<9;i++){fixed[8][i]=true;fixed[i][8]=true;}
-  for(let i=0;i<8;i++){fixed[n-1-i][8]=true;fixed[8][n-1-i]=true;}
-  fixed[n-8][8]=true;
-  // Version info
-  if(v>=7){mark(0,n-11,5,n-9);mark(n-11,0,n-9,5);}
-  // Alignment patterns
-  const ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
-  const pos=ALIGN[v]||[];
-  for(let i=0;i<pos.length;i++)for(let j=0;j<pos.length;j++){
-    const cr=pos[i],cc=pos[j];
-    if((cr<=8&&cc<=8)||(cr<=8&&cc>=n-8)||(cr>=n-8&&cc<=8))continue;
-    mark(cr-2,cc-2,cr+2,cc+2);
-  }
-  // Build module matrix
-  const matrix=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>qr.isDark(r,c)?1:0));
-  return{fixed,matrix,count:n,version:v};
 }
 
 // ── Standard drawing helpers ──────────────────────────────────────────────────
 function isFinderZone(r,c,n){const l=n-1;return(r<=7&&c<=7)||(r<=7&&c>=l-7)||(r>=l-7&&c<=7);}
-
 function drawModuleShape(ctx,shape,px,py,s,color){
-  ctx.fillStyle=color;ctx.strokeStyle=color;
-  const cx=px+s/2,cy=py+s/2,r=s/2*.92;
-  ctx.beginPath();
+  ctx.fillStyle=color;const cx=px+s/2,cy=py+s/2,r=s/2*.92;ctx.beginPath();
   switch(shape){
     case 'circle':ctx.arc(cx,cy,r,0,Math.PI*2);break;
     case 'ellipse':ctx.ellipse(cx,cy,r,r*.6,0,0,Math.PI*2);break;
@@ -423,7 +415,6 @@ function drawMarkerIn(ctx,shape,ox,oy,ms,color){
   }
   ctx.fill();
 }
-
 function rrect(ctx,x,y,w,h,r,ccw=false){r=Math.min(r,w/2,h/2);if(ccw){ctx.moveTo(x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.lineTo(x,y+h-r);ctx.quadraticCurveTo(x,y+h,x+r,y+h);ctx.lineTo(x+w-r,y+h);ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-r);ctx.lineTo(x+w,y+r);ctx.quadraticCurveTo(x+w,y,x+w-r,y);}else{ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);}}
 function sqCW(ctx,x,y,s){ctx.moveTo(x,y);ctx.lineTo(x+s,y);ctx.lineTo(x+s,y+s);ctx.lineTo(x,y+s);ctx.closePath();}
 function sqCCW(ctx,x,y,s){ctx.moveTo(x,y);ctx.lineTo(x,y+s);ctx.lineTo(x+s,y+s);ctx.lineTo(x+s,y);ctx.closePath();}
@@ -432,7 +423,7 @@ function heartP(ctx,cx,cy,r){const s=r*.9;ctx.moveTo(cx,cy+s*.6);ctx.bezierCurve
 function dropFP(ctx,ox,oy,sz){const cx=ox+sz/2;ctx.moveTo(cx,oy);ctx.bezierCurveTo(ox+sz,oy,ox+sz,oy+sz*.6,cx,oy+sz*.95);ctx.bezierCurveTo(ox,oy+sz*.6,ox,oy,cx,oy);ctx.closePath();}
 function leafFP(ctx,ox,oy,sz){ctx.moveTo(ox,oy);ctx.quadraticCurveTo(ox+sz,oy,ox+sz,oy+sz);ctx.quadraticCurveTo(ox,oy+sz,ox,oy);ctx.closePath();}
 function flowerFP(ctx,ox,oy,sz){const cx=ox+sz/2,cy=oy+sz/2,r=sz/2;for(let i=0;i<8;i++){const a=i*Math.PI/4,bx=cx+r*.6*Math.cos(a),by=cy+r*.6*Math.sin(a);ctx.moveTo(bx,by);ctx.arc(bx,by,r*.45,0,Math.PI*2);}}
-function flurryFP(ctx,ox,oy,sz){const cx=ox+sz/2,cy=oy+sz/2,r=sz/2;starP(ctx,cx,cy,r*.98,r*.65,6);}
+function flurryFP(ctx,ox,oy,sz){starP(ctx,ox+sz/2,oy+sz/2,sz/2*.98,sz/2*.65,6);}
 function ribbonP(ctx,px,py,s){ctx.moveTo(px,py);ctx.lineTo(px+s,py);ctx.lineTo(px+s,py+s*.65);ctx.lineTo(px+s/2,py+s);ctx.lineTo(px,py+s*.65);ctx.closePath();}
 
 // ── Standard render ───────────────────────────────────────────────────────────
@@ -455,167 +446,283 @@ function renderToCanvas(scale,callback){
     const img=new Image();img.onload=()=>{if(!isTransparent){const pad=6*scale;ctx.fillStyle=bgColor;ctx.beginPath();rrect(ctx,lx-pad,ly-pad,logoSize+pad*2,logoSize+pad*2,6*scale);ctx.fill();}ctx.drawImage(img,lx,ly,logoSize,logoSize);callback(canvas);};img.src=logoDataURL;
   }else callback(canvas);
 }
-
 function generate(){
   const val=document.getElementById('qr-input').value.trim();
-  const err=document.getElementById('qr-error'),output=document.getElementById('output'),displayCanvas=document.getElementById('qr-canvas');
+  const err=document.getElementById('qr-error'),output=document.getElementById('output'),dc=document.getElementById('qr-canvas');
   err.style.display='none';output.classList.remove('visible');
   if(!val){err.textContent='Please enter a URL or text first.';err.style.display='block';return;}
   window._qrText=val;
-  renderToCanvas(1,canvas=>{displayCanvas.width=canvas.width;displayCanvas.height=canvas.height;const ctx=displayCanvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(canvas,0,0);output.classList.add('visible');});
+  renderToCanvas(1,canvas=>{dc.width=canvas.width;dc.height=canvas.height;const ctx=dc.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(canvas,0,0);output.classList.add('visible');});
 }
 function downloadQR(scale){
   if(!window._qrText)return;
   renderToCanvas(scale,canvas=>{const a=document.createElement('a');a.download=scale>1?'qrcode-large.png':'qrcode.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);});
 }
 
-// ── Dithered QR — sub-pixel engine ───────────────────────────────────────────
-function generateDither(){
-  const val=document.getElementById('dither-input').value.trim();
-  const err=document.getElementById('dither-error');
-  const output=document.getElementById('dither-output');
-  const spinner=document.getElementById('dither-spinner');
-  err.style.display='none';output.classList.remove('visible');spinner.classList.remove('visible');
+// ── Dithered QR — Andrew-style two-pass algorithm ─────────────────────────────
+// Alignment dot positions per QR version
+const DOT_POSITIONS = [
+  null,[],[6,18],[6,22],[6,26],[6,30],[6,34],
+  [6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],
+  [6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],
+  [6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],
+  [6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],
+  [6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],
+  [6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],
+  [6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],
+  [6,26,54,82,110,138,166],[6,30,58,86,114,142,170]
+];
 
-  if(!val){err.textContent='Please enter a URL or text first.';err.style.display='block';return;}
-  if(!ditherImgEl){err.textContent='Please upload a dither image.';err.style.display='block';return;}
+function buildDitherMatrix(text, scale) {
+  // Build scaled QR matrix: each logical module = scale x scale pixels
+  // Border = 4 modules of quiet zone
+  const BORDER = 4;
+  const qr = qrcode(0, 'H');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const version = (n - 17) / 4;
+  const totalMods = n + 2 * BORDER;
+  const totalPx = totalMods * scale;
 
-  const subdiv=parseInt(document.getElementById('dither-subdiv').value);
-  const bmin=parseInt(document.getElementById('dither-bmin').value)/100;
-  const bmax=parseInt(document.getElementById('dither-bmax').value)/100;
-  const invert=document.getElementById('dither-invert').checked;
-  const diffuseFixed=document.getElementById('dither-diffuse-fixed').checked;
+  // qr pixel matrix as Uint8 (1=dark, 0=light)
+  const qrPx = new Uint8Array(totalPx * totalPx);
+  for (let mr = 0; mr < n; mr++) {
+    for (let mc = 0; mc < n; mc++) {
+      const val = qr.isDark(mr, mc) ? 1 : 0;
+      for (let dy = 0; dy < scale; dy++) {
+        for (let dx = 0; dx < scale; dx++) {
+          const py = (BORDER + mr) * scale + dy;
+          const px = (BORDER + mc) * scale + dx;
+          qrPx[py * totalPx + px] = val;
+        }
+      }
+    }
+  }
+
+  // isLocked: fixed module that cannot change
+  // Uses geometric detection matching Andrew's locked.ts
+  function inAlignBlock(u, pos) {
+    for (let i = 0; i < pos.length; i++) {
+      const v = pos[i];
+      if (u < v - 2) return null;
+      if (u < v + 3) return i;
+    }
+    return null;
+  }
+
+  function isLocked(px, py) {
+    // To module coords (logical, within QR grid, 0-indexed ignoring border)
+    const modX = Math.floor(px / scale) - BORDER;
+    const modY = Math.floor(py / scale) - BORDER;
+    // Outside QR (quiet zone) = locked
+    if (modX < 0 || modY < 0 || modX >= n || modY >= n) return true;
+    // Finder patterns (7x7) + separators (col/row 7)
+    if (modX < 7 && modY < 7) return true;   // top-left
+    if (modX < 7 && modY > n - 8) return true; // top-right (note: x/y are col/row in QR)
+    if (modX > n - 8 && modY < 7) return true;  // bottom-left
+    // Timing patterns: row 6 and col 6
+    if (modX === 6 || modY === 6) return true;
+    // Format info strips
+    if (modX <= 8 && modY === 8) return true;
+    if (modY <= 8 && modX === 8) return true;
+    if (modX >= n - 8 && modY === 8) return true;
+    if (modY >= n - 8 && modX === 8) return true;
+    // Version info (v >= 7)
+    if (version >= 7) {
+      if (modX >= n - 11 && modX <= n - 9 && modY <= 5) return true;
+      if (modY >= n - 11 && modY <= n - 9 && modX <= 5) return true;
+    }
+    // Alignment patterns
+    const pos = DOT_POSITIONS[version] || [];
+    if (pos.length) {
+      const xb = inAlignBlock(modX, pos);
+      const yb = inAlignBlock(modY, pos);
+      if (xb !== null && yb !== null) {
+        // Skip corners that overlap finders
+        if (xb === 0 && yb === 0) return false;
+        if (xb === 0 && yb === pos.length - 1) return false;
+        if (xb === pos.length - 1 && yb === 0) return false;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // isData: the single center pixel of each module (or 2x2 for even scale)
+  const m = Math.floor(scale / 2);
+  function isData(px, py) {
+    const xs = px % scale, ys = py % scale;
+    if (xs === m && ys === m) return true;
+    if (scale % 2 === 0) {
+      if (xs === m - 1 && ys === m) return true;
+      if (xs === m && ys === m - 1) return true;
+      if (xs === m - 1 && ys === m - 1) return true;
+    }
+    return false;
+  }
+
+  return { qrPx, totalPx, n, version, isLocked, isData };
+}
+
+function generateDither() {
+  const val = document.getElementById('dither-input').value.trim();
+  const err = document.getElementById('dither-error');
+  const output = document.getElementById('dither-output');
+  const spinner = document.getElementById('dither-spinner');
+  err.style.display = 'none';
+  output.classList.remove('visible');
+  spinner.classList.remove('visible');
+
+  if (!val) { err.textContent = 'Please enter a URL or text first.'; err.style.display = 'block'; return; }
+  if (!ditherImgEl) { err.textContent = 'Please upload a dither image.'; err.style.display = 'block'; return; }
+
+  const scale    = parseInt(document.getElementById('dither-scale').value);
+  const bmin     = parseInt(document.getElementById('dither-bmin').value) / 100;
+  const bmax     = parseInt(document.getElementById('dither-bmax').value) / 100;
+  const contrast = parseInt(document.getElementById('dither-contrast').value) / 100;
+  const brightness = parseInt(document.getElementById('dither-brightness').value) / 100;
+  const invert   = document.getElementById('dither-invert').checked;
+  const diffuseData = document.getElementById('dither-diffuse-data').checked;
+  const diffuseFree = document.getElementById('dither-diffuse-free').checked;
 
   spinner.classList.add('visible');
 
-  // Defer to next frame so spinner renders first
-  setTimeout(()=>{
-    let maskData;
-    try{maskData=buildFunctionMask(val);}catch(e){err.textContent='Could not encode text.';err.style.display='block';spinner.classList.remove('visible');return;}
-    const{fixed,matrix,count}=maskData;
-
-    const totalPx=count*subdiv;
-    const cLo=Math.floor(subdiv/2);
+  setTimeout(() => {
+    let matData;
+    try { matData = buildDitherMatrix(val, scale); }
+    catch(e) { err.textContent = 'Could not encode text.'; err.style.display = 'block'; spinner.classList.remove('visible'); return; }
+    const { qrPx, totalPx, isLocked, isData } = matData;
 
     // Sample image at full pixel resolution
-    const offscreen=document.createElement('canvas');
-    offscreen.width=totalPx;offscreen.height=totalPx;
-    const octx=offscreen.getContext('2d');
-    octx.drawImage(ditherImgEl,0,0,totalPx,totalPx);
-    const imgData=octx.getImageData(0,0,totalPx,totalPx).data;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = totalPx; offscreen.height = totalPx;
+    const octx = offscreen.getContext('2d');
+    octx.drawImage(ditherImgEl, 0, 0, totalPx, totalPx);
+    const imgRaw = octx.getImageData(0, 0, totalPx, totalPx).data;
 
-    // Build pixel-level fixed mask and QR values
-    // Use flat arrays for performance
-    const pxFixed=new Uint8Array(totalPx*totalPx);
-    const pxQR   =new Uint8Array(totalPx*totalPx);
+    // Build float image array (0=dark, 1=light) with adjustments
+    // Match Andrew's image.ts: uses green channel, applies gamma, contrast, brightness, min/max
+    const GAMMA = 2.2;
+    const imgData = new Float32Array(totalPx * totalPx);
+    for (let i = 0; i < totalPx * totalPx; i++) {
+      let v = imgRaw[i * 4 + 1] / 255.0; // green channel like Andrew
+      v = Math.pow(v, GAMMA);              // gamma correction
+      v -= 0.5;
+      v *= contrast;
+      v += brightness + 0.5;
+      v = Math.max(bmin, Math.min(bmax, v));
+      imgData[i] = invert ? (1 - v) : v;
+    }
 
-    for(let mr=0;mr<count;mr++){
-      for(let mc=0;mc<count;mc++){
-        const qval=matrix[mr][mc];
-        const isFixed=fixed[mr][mc];
-        for(let dy=0;dy<subdiv;dy++){
-          for(let dx=0;dx<subdiv;dx++){
-            const py=mr*subdiv+dy, px=mc*subdiv+dx;
-            const idx=py*totalPx+px;
-            pxQR[idx]=qval;
-            const isCenter=(dy===cLo&&dx===cLo);
-            pxFixed[idx]=(isFixed||isCenter)?1:0;
+    // Result array (copy of QR locked values, free pixels will be overwritten)
+    const result = new Uint8Array(qrPx);
+
+    // ── Pass 1: diffuseDataPoints ──────────────────────────────────────────
+    // For each data pixel: spread error from QR value to 8 neighbors
+    // (cardinal 3/16 each, diagonal 1/16 each) — like Andrew's diffuseDataPoints
+    if (diffuseData) {
+      for (let py = 0; py < totalPx; py++) {
+        for (let px = 0; px < totalPx; px++) {
+          if (isLocked(px, py)) continue;
+          if (!isData(px, py)) continue;
+          const idx = py * totalPx + px;
+          const qrVal = qrPx[idx] ? 1.0 : 0.0;
+          const error = imgData[idx] - qrVal;
+          // 4 cardinal: weight 3/16
+          const cardinals = [[0,-1],[0,1],[-1,0],[1,0]];
+          const diagonals = [[-1,-1],[1,-1],[-1,1],[1,1]];
+          cardinals.forEach(([dx,dy]) => {
+            const nx = px+dx, ny = py+dy;
+            if (nx>=0 && ny>=0 && nx<totalPx && ny<totalPx) imgData[ny*totalPx+nx] += error*3/16;
+          });
+          diagonals.forEach(([dx,dy]) => {
+            const nx = px+dx, ny = py+dy;
+            if (nx>=0 && ny>=0 && nx<totalPx && ny<totalPx) imgData[ny*totalPx+nx] += error*1/16;
+          });
+        }
+      }
+    }
+
+    // ── Pass 2: diffuseFreePoints ──────────────────────────────────────────
+    // Floyd-Steinberg on free pixels only (not locked, not data)
+    // Weights distributed only to other free pixels (adaptive like Andrew)
+    if (diffuseFree) {
+      for (let py = 0; py < totalPx; py++) {
+        for (let px = 0; px < totalPx; px++) {
+          if (isLocked(px, py)) continue;
+          if (isData(px, py)) continue;
+          const idx = py * totalPx + px;
+          const val = imgData[idx];
+          const actual = Math.round(Math.max(0, Math.min(1, val)));
+          const error = val - actual;
+          imgData[idx] = actual;
+          result[idx] = actual < 0.5 ? 1 : 0; // dark if 0
+
+          // Distribute only to other free pixels (adaptive weights like Andrew)
+          const canChange = (x2, y2) => {
+            if (x2<0||y2<0||x2>=totalPx||y2>=totalPx) return false;
+            return !isLocked(x2,y2) && !isData(x2,y2);
+          };
+          const a = canChange(px+1,py);
+          const b = canChange(px-1,py+1);
+          const c = canChange(px,py+1);
+          const d = canChange(px+1,py+1);
+          const total = (a?7:0)+(b?3:0)+(c?5:0)+(d?1:0);
+          if (total > 0) {
+            if (a) imgData[py*totalPx+px+1]         += error*7/total;
+            if (b) imgData[(py+1)*totalPx+(px-1)]   += error*3/total;
+            if (c) imgData[(py+1)*totalPx+px]       += error*5/total;
+            if (d) imgData[(py+1)*totalPx+(px+1)]   += error*1/total;
           }
         }
       }
     }
 
-    // Build grayscale float array from image
-    const gray=new Float32Array(totalPx*totalPx);
-    for(let i=0;i<totalPx*totalPx;i++){
-      const lum=(imgData[i*4]*0.299+imgData[i*4+1]*0.587+imgData[i*4+2]*0.114)/255;
-      gray[i]=invert?(1-lum):lum;
+    // ── Render ────────────────────────────────────────────────────────────
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = totalPx; outCanvas.height = totalPx;
+    const rctx = outCanvas.getContext('2d');
+    const outImg = rctx.createImageData(totalPx, totalPx);
+    const od = outImg.data;
+    const fg = invert ? 255 : 0;
+    const bg = invert ? 0 : 255;
+
+    for (let i = 0; i < totalPx * totalPx; i++) {
+      const v = result[i] ? fg : bg;
+      od[i*4]=v; od[i*4+1]=v; od[i*4+2]=v; od[i*4+3]=255;
     }
-
-    // Floyd-Steinberg dither at pixel level
-    const errBuf=new Float32Array(totalPx*totalPx);
-    const result=new Uint8Array(totalPx*totalPx);
-    // Initialize result from QR matrix
-    for(let i=0;i<totalPx*totalPx;i++) result[i]=pxQR[i];
-
-    for(let py=0;py<totalPx;py++){
-      for(let px=0;px<totalPx;px++){
-        const idx=py*totalPx+px;
-        let val=Math.max(bmin,Math.min(bmax,gray[idx]))+errBuf[idx];
-        let pixErr;
-        if(pxFixed[idx]){
-          const actual=pxQR[idx]===1?0.0:1.0;
-          pixErr=diffuseFixed?(val-actual):0;
-        } else {
-          if(val<0.5){result[idx]=1;pixErr=val-0.0;}
-          else{result[idx]=0;pixErr=val-1.0;}
-        }
-        // Distribute error
-        if(px+1<totalPx)             errBuf[idx+1]           +=pixErr*7/16;
-        if(py+1<totalPx){
-          if(px-1>=0)                errBuf[idx+totalPx-1]   +=pixErr*3/16;
-                                     errBuf[idx+totalPx]     +=pixErr*5/16;
-          if(px+1<totalPx)           errBuf[idx+totalPx+1]   +=pixErr*1/16;
-        }
-      }
-    }
-
-    // Render to canvas with quiet zone
-    const qzMods=4, qzPx=qzMods*subdiv;
-    const outSize=totalPx+qzPx*2;
-    const outCanvas=document.createElement('canvas');
-    outCanvas.width=outSize;outCanvas.height=outSize;
-    const rctx=outCanvas.getContext('2d');
-
-    // Fill background
-    rctx.fillStyle=invert?'#000000':'#ffffff';
-    rctx.fillRect(0,0,outSize,outSize);
-
-    // Draw pixels
-    const imgOut=rctx.createImageData(outSize,outSize);
-    const od=imgOut.data;
-    const fg=invert?255:0, bg=invert?0:255;
-
-    for(let py=0;py<totalPx;py++){
-      for(let px=0;px<totalPx;px++){
-        const src=py*totalPx+px;
-        const dst=((py+qzPx)*outSize+(px+qzPx))*4;
-        const v=result[src]?fg:bg;
-        od[dst]=v;od[dst+1]=v;od[dst+2]=v;od[dst+3]=255;
-      }
-    }
-    // Quiet zone pixels already set by fillRect above — just fill in alpha
-    for(let i=0;i<outSize*outSize;i++){
-      if(od[i*4+3]===0){od[i*4]=bg;od[i*4+1]=bg;od[i*4+2]=bg;od[i*4+3]=255;}
-    }
-    rctx.putImageData(imgOut,0,0);
-
-    window._ditherCanvas=outCanvas;
+    rctx.putImageData(outImg, 0, 0);
+    window._ditherCanvas = outCanvas;
 
     // Display scaled to fit
-    const maxDisplay=480;
-    const displayScale=Math.min(1,maxDisplay/outSize);
-    const displayCanvas=document.getElementById('dither-canvas');
-    displayCanvas.width=Math.round(outSize*displayScale);
-    displayCanvas.height=Math.round(outSize*displayScale);
-    const dctx=displayCanvas.getContext('2d');
-    dctx.imageSmoothingEnabled=false;
-    dctx.drawImage(outCanvas,0,0,displayCanvas.width,displayCanvas.height);
+    const maxDisplay = 480;
+    const ds = Math.min(1, maxDisplay / totalPx);
+    const displayCanvas = document.getElementById('dither-canvas');
+    displayCanvas.width = Math.round(totalPx * ds);
+    displayCanvas.height = Math.round(totalPx * ds);
+    const dctx = displayCanvas.getContext('2d');
+    dctx.imageSmoothingEnabled = false;
+    dctx.drawImage(outCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
 
     spinner.classList.remove('visible');
     output.classList.add('visible');
-  },50);
+  }, 50);
 }
 
-function downloadDither(scale){
-  if(!window._ditherCanvas)return;
-  const src=window._ditherCanvas;
-  if(scale===1){
-    const a=document.createElement('a');a.download='qrcode-dithered.png';a.href=src.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);return;
+function downloadDither(scale) {
+  if (!window._ditherCanvas) return;
+  const src = window._ditherCanvas;
+  if (scale === 1) {
+    const a = document.createElement('a'); a.download = 'qrcode-dithered.png';
+    a.href = src.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    return;
   }
-  const out=document.createElement('canvas');out.width=src.width*scale;out.height=src.height*scale;
-  const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,out.width,out.height);
-  const a=document.createElement('a');a.download='qrcode-dithered-large.png';a.href=out.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);
+  const out = document.createElement('canvas'); out.width = src.width * scale; out.height = src.height * scale;
+  const ctx = out.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(src, 0, 0, out.width, out.height);
+  const a = document.createElement('a'); a.download = 'qrcode-dithered-large.png';
+  a.href = out.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 </script>
 </body>
