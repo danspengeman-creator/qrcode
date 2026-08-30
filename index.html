@@ -517,22 +517,12 @@ function buildDitherMatrix(text, scale) {
     const modY = Math.floor(py / scale) - BORDER;
     // Outside QR (quiet zone) = locked
     if (modX < 0 || modY < 0 || modX >= n || modY >= n) return true;
-    // Finder patterns (7x7) + separators (col/row 7)
-    if (modX < 7 && modY < 7) return true;   // top-left
-    if (modX < 7 && modY > n - 8) return true; // top-right (note: x/y are col/row in QR)
-    if (modX > n - 8 && modY < 7) return true;  // bottom-left
-    // Timing patterns: row 6 and col 6
+    // Finder patterns (7x7 blocks only — matches Andrew's locked.ts exactly)
+    if (modX < 7 && modY < 7) return true;        // top-left
+    if (modX < 7 && modY > n - 8) return true;      // bottom-left
+    if (modX > n - 8 && modY < 7) return true;      // top-right
+    // Timing patterns: row 6 and col 6 (full lines)
     if (modX === 6 || modY === 6) return true;
-    // Format info strips
-    if (modX <= 8 && modY === 8) return true;
-    if (modY <= 8 && modX === 8) return true;
-    if (modX >= n - 8 && modY === 8) return true;
-    if (modY >= n - 8 && modX === 8) return true;
-    // Version info (v >= 7)
-    if (version >= 7) {
-      if (modX >= n - 11 && modX <= n - 9 && modY <= 5) return true;
-      if (modY >= n - 11 && modY <= n - 9 && modX <= 5) return true;
-    }
     // Alignment patterns
     const pos = DOT_POSITIONS[version] || [];
     if (pos.length) {
@@ -546,6 +536,11 @@ function buildDitherMatrix(text, scale) {
         return true;
       }
     }
+    // NOTE: separator rows/cols, format info, version info, and the dark
+    // module are intentionally NOT locked here — Andrew's original tool
+    // treats them as ordinary data (single center pixel locked via isData
+    // below), which is what keeps the dither pattern uniform instead of
+    // leaving thick solid bars around the finder eyes.
     return false;
   }
 
