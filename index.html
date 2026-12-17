@@ -266,9 +266,11 @@
       <label for="wifi-security">Security</label>
       <select id="wifi-security">
         <option value="WPA" selected>WPA / WPA2 / WPA3 (most common)</option>
+        <option value="SAE">WPA3 only (SAE, Android)</option>
         <option value="WEP">WEP (older routers)</option>
         <option value="nopass">None (open network)</option>
       </select>
+      <p class="hint" id="wifi-sec-hint" style="text-align:left;margin-top:0.5rem;">Use WPA unless your router is set to WPA3 only. WPA works for WPA2/WPA3 mixed networks and for iPhones.</p>
     </div>
     <div class="field" id="wifi-pass-field">
       <label for="wifi-pass">Password</label>
@@ -830,7 +832,7 @@ function generateWifi(){
   const fail=m=>{err.textContent=m;err.style.display='block';};
   if(!ssid.trim())return fail('Please enter the network name.');
   if(sec!=='nopass'&&!pass)return fail('Please enter the Wi-Fi password, or choose "None" for an open network.');
-  if(sec==='WPA'&&(pass.length<8||pass.length>63))return fail('WPA passwords are 8 to 63 characters. Double-check it.');
+  if((sec==='WPA'||sec==='SAE')&&(pass.length<8||pass.length>63))return fail('WPA passwords are 8 to 63 characters. Double-check it.');
   window._wifiText=buildWifiString();
   const draw=()=>{let canvas;try{canvas=renderWifiCanvas(1);}catch(e){return fail('That is too long to fit in a QR code.');}
     dc.width=canvas.width;dc.height=canvas.height;dc.getContext('2d').drawImage(canvas,0,0);output.classList.add('visible');};
