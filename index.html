@@ -86,6 +86,22 @@
   .dither-note strong { color: var(--text); }
   .spinner { display: none; font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem; letter-spacing: 0.05em; }
   .spinner.visible { display: block; }
+  /* Wi-Fi tab */
+  .field input[type="password"] { width: 100%; padding: 0.65rem 0.9rem; font-family: var(--mono); font-size: 0.88rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .field input[type="password"]:focus { border-color: var(--accent); }
+  .field select { width: 100%; padding: 0.65rem 0.9rem; font-family: var(--mono); font-size: 0.88rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; cursor: pointer; }
+  .field select:focus { border-color: var(--accent); }
+  .pw-row { display: flex; gap: 0.5rem; }
+  .pw-row input { flex: 1; min-width: 0; }
+  .pw-toggle { padding: 0 0.9rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+  .pw-toggle:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .wifi-field-disabled { opacity: 0.35; pointer-events: none; }
+  @media (max-width: 480px) {
+    body { padding: 2rem 0.75rem 3rem; }
+    .card { padding: 1.25rem; }
+    .tab-btn { padding: 0.7rem 0.4rem; font-size: 0.72rem; letter-spacing: 0.04em; }
+    .row { grid-template-columns: 1fr; }
+  }
   footer { margin-top: 3rem; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
 </style>
 </head>
@@ -98,6 +114,7 @@
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('standard')">Standard</button>
   <button class="tab-btn" onclick="switchTab('dither')">Dithered</button>
+  <button class="tab-btn" onclick="switchTab('wifi')">Wi-Fi</button>
 </div>
 
 <div class="card">
@@ -236,6 +253,48 @@
     </div>
   </div>
 
+  <!-- ══ WI-FI TAB ═════════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-wifi">
+    <div class="dither-note">
+      <strong>Wi-Fi join code.</strong> Guests scan it with their iPhone or Android camera and tap to join. Everything is built right here in your browser; the network name and password are never sent anywhere.
+    </div>
+    <div class="field">
+      <label for="wifi-ssid">Network Name (SSID)</label>
+      <input type="text" id="wifi-ssid" placeholder="My Home Wi-Fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    </div>
+    <div class="field">
+      <label for="wifi-security">Security</label>
+      <select id="wifi-security">
+        <option value="WPA" selected>WPA / WPA2 / WPA3 (most common)</option>
+        <option value="WEP">WEP (older routers)</option>
+        <option value="nopass">None (open network)</option>
+      </select>
+    </div>
+    <div class="field" id="wifi-pass-field">
+      <label for="wifi-pass">Password</label>
+      <div class="pw-row">
+        <input type="password" id="wifi-pass" placeholder="Wi-Fi password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button type="button" class="pw-toggle" id="wifi-pass-toggle">Show</button>
+      </div>
+    </div>
+    <div class="field">
+      <div>
+      <label class="checkbox-row"><input type="checkbox" id="wifi-hidden" /><span>Hidden network (SSID not broadcast)</span></label>
+      <label class="checkbox-row"><input type="checkbox" id="wifi-caption" checked /><span>Print the network name under the code</span></label>
+      </div>
+    </div>
+    <p class="error" id="wifi-error"></p>
+    <button class="btn-generate" onclick="generateWifi()">Generate Wi-Fi QR</button>
+    <div class="output-section" id="wifi-output">
+      <canvas id="wifi-canvas" class="qr-canvas-display"></canvas>
+      <div class="download-row">
+        <button class="btn-download" onclick="downloadWifi(1)">Download PNG</button>
+        <button class="btn-download-large" onclick="downloadWifi(4)">Download Large PNG</button>
+      </div>
+      <p class="hint">Point a phone camera at the code, then tap the Wi-Fi prompt to join.</p>
+    </div>
+  </div>
+
 </div>
 <footer>Spengeman Family Personal Tool</footer>
 
@@ -248,7 +307,7 @@ let selPattern = 'default', selMarker = 'default', selMarkerIn = 'default';
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 function switchTab(name) {
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['standard','dither'][i]===name));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['standard','dither','wifi'][i]===name));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
 }
@@ -719,6 +778,78 @@ function downloadDither(scale) {
   const a = document.createElement('a'); a.download = 'qrcode-dithered-large.png';
   a.href = out.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
+
+// ── Wi-Fi join QR ─────────────────────────────────────────────────────────────
+// Format understood by iOS and Android cameras: WIFI:T:<WPA|WEP|nopass>;S:<ssid>;P:<pass>;H:true;;
+// Special characters \ ; , : " are backslash-escaped. Built entirely client-side.
+function wifiEscape(v){return v.replace(/([\\;,:"])/g,'\\$1');}
+function buildWifiString(){
+  const ssid=document.getElementById('wifi-ssid').value;
+  const sec=document.getElementById('wifi-security').value;
+  const pass=document.getElementById('wifi-pass').value;
+  const hidden=document.getElementById('wifi-hidden').checked;
+  let str='WIFI:T:'+sec+';S:'+wifiEscape(ssid)+';';
+  if(sec!=='nopass')str+='P:'+wifiEscape(pass)+';';
+  if(hidden)str+='H:true;';
+  return str+';';
+}
+function getWifiMatrix(text){
+  // Encode as UTF-8 so names with accents or emoji survive; restore the default afterwards
+  const prev=qrcode.stringToBytes;
+  qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+  try{const qr=qrcode(0,'M');qr.addData(text,'Byte');qr.make();return qr;}
+  finally{qrcode.stringToBytes=prev;}
+}
+function renderWifiCanvas(scale){
+  const qr=getWifiMatrix(window._wifiText),n=qr.getModuleCount();
+  const qrSize=QR_SIZE*scale,padding=PADDING*scale,ms=qrSize/n;
+  const caption=document.getElementById('wifi-caption').checked?document.getElementById('wifi-ssid').value:'';
+  const capH=caption?48*scale:0;
+  const canvas=document.createElement('canvas');canvas.width=qrSize+padding*2;canvas.height=qrSize+padding*2+capH;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000000';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor(padding+c*ms),Math.floor(padding+r*ms),Math.ceil(ms),Math.ceil(ms));
+  if(caption){
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    const cx=canvas.width/2,top=padding*2+qrSize-6*scale;
+    ctx.fillStyle='#8A837A';ctx.font=(11*scale)+'px "DM Mono", monospace';
+    ctx.fillText('WI-FI NETWORK',cx,top+16*scale);
+    ctx.fillStyle='#2A2520';let fs=20*scale;ctx.font=fs+'px "DM Serif Display", serif';
+    while(ctx.measureText(caption).width>canvas.width-padding*2&&fs>10*scale){fs-=scale;ctx.font=fs+'px "DM Serif Display", serif';}
+    ctx.fillText(caption,cx,top+40*scale);
+  }
+  return canvas;
+}
+function generateWifi(){
+  const ssid=document.getElementById('wifi-ssid').value;
+  const sec=document.getElementById('wifi-security').value;
+  const pass=document.getElementById('wifi-pass').value;
+  const err=document.getElementById('wifi-error'),output=document.getElementById('wifi-output'),dc=document.getElementById('wifi-canvas');
+  err.style.display='none';output.classList.remove('visible');
+  const fail=m=>{err.textContent=m;err.style.display='block';};
+  if(!ssid.trim())return fail('Please enter the network name.');
+  if(sec!=='nopass'&&!pass)return fail('Please enter the Wi-Fi password, or choose "None" for an open network.');
+  if(sec==='WPA'&&(pass.length<8||pass.length>63))return fail('WPA passwords are 8 to 63 characters. Double-check it.');
+  window._wifiText=buildWifiString();
+  const draw=()=>{let canvas;try{canvas=renderWifiCanvas(1);}catch(e){return fail('That is too long to fit in a QR code.');}
+    dc.width=canvas.width;dc.height=canvas.height;dc.getContext('2d').drawImage(canvas,0,0);output.classList.add('visible');};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(draw);
+}
+function downloadWifi(scale){
+  if(!window._wifiText)return;
+  const canvas=renderWifiCanvas(scale);
+  const a=document.createElement('a');a.download=scale>1?'wifi-qr-large.png':'wifi-qr.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+(function(){
+  const sec=document.getElementById('wifi-security'),pf=document.getElementById('wifi-pass-field');
+  const pw=document.getElementById('wifi-pass'),tg=document.getElementById('wifi-pass-toggle');
+  sec.addEventListener('change',()=>pf.classList.toggle('wifi-field-disabled',sec.value==='nopass'));
+  tg.addEventListener('click',()=>{const show=pw.type==='password';pw.type=show?'text':'password';tg.textContent=show?'Hide':'Show';});
+  ['wifi-ssid','wifi-pass'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')generateWifi();}));
+  // Hide the old code when details change so a stale code is never shown
+  ['wifi-ssid','wifi-pass','wifi-security','wifi-hidden','wifi-caption'].forEach(id=>document.getElementById(id).addEventListener('input',()=>document.getElementById('wifi-output').classList.remove('visible')));
+})();
 </script>
 </body>
 </html>
